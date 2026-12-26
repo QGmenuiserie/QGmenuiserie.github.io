@@ -210,6 +210,7 @@ function createSim(opts) {
     else if (P.hero === 'cosmo' && !pl.g) { m *= 1 + PV.air; proc(); }
     else if (P.hero === 'capitaine' && P.gold >= PV.per) { m *= 1 + Math.min(PV.max, Math.floor(P.gold / PV.per) / 100); proc(); }
     else if (P.hero === 'phenix' && P.reborn) m *= 1 + PV.dmg;
+    else if (P.hero === 'jeancoq' && e.doubt > G.T) m *= 1 + PV.vuln;
     else if (P.hero === 'prof' && w) { // marques : une par arme différente
       const k = e.mk || (e.mk = {}); k[w] = G.T + PV.dur; let n = 0; for (const i in k) if (k[i] > G.T) n++; e.marks = Math.min(PV.max, n); m *= 1 + PV.perMark * e.marks; proc();
     }
@@ -535,6 +536,10 @@ function createSim(opts) {
     pl.calm += dt;
     if (P.hero === 'colonel' && pl.calm >= PV.every && targets(1, 14).length) proc();
     if (P.hero === 'minute' && (pl.steam += dt) >= PV.every) { pl.steam = 0; if (targets(1, PV.r).length) proc(); G.rings.push({ x: pl.x, y: pl.y, z: pl.z, r: .5, max: PV.r * (1 + S.size), sp: 18, c: '#ffffff', d: PV.dmg * (1 + P.lvl * .09), kb: 3, hit: new Set(), w: 'vapeur', fx: 1 }); on.sfx('steam'); on.burst(pl.x, pl.y + 1.5, pl.z, '#ffffff', 16, 6); }
+    if (P.hero === 'jeancoq' && (pl.steam += dt) >= PV.every) { // le doute est posé avant l'onde : le chant en profite aussi
+      pl.steam = 0; const r = PV.r * (1 + S.size); let n = 0; around(pl.x, pl.z, r, e => { e.doubt = G.T + PV.dur; if (e.boss || n < 3) { n++; on.txt(e.x, e.y + e.h + .7, e.z, ['Un coq ?', 'Hein ?!', 'Mais… c’est un…'][n % 3], '#ffe04a', 20); } }); if (n) proc();
+      G.rings.push({ x: pl.x, y: pl.y, z: pl.z, r: .5, max: r, sp: 20, c: '#ffe04a', d: PV.dmg * (1 + P.lvl * .09), kb: 2, hit: new Set(), w: 'cocorico', fx: 1 }); on.sfx('coq'); on.txt(pl.x, pl.y + 2.9, pl.z, 'COCORICO !', '#ff5a4a', 26);
+    }
     if (P.hero === 'mamie' && pl.knit < PV.max && (pl.knitT += dt) > PV.every) { pl.knitT = 0; pl.knit++; }
     if (P.hero === 'mouillee') { const s = targets(1, PV.r).length > 0; if (s) proc(); pl.scare = s; }
     G.rhythm = P.hero === 'disco' && G.T % PV.cycle < PV.on;

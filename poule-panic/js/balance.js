@@ -1,7 +1,7 @@
 // Poule Panic : TOUS les réglages d'équilibrage. Rien d'autre dans le code ne fixe la difficulté.
 // Après un changement : node tools/simulate.js 1000
 const BAL = {
-  version: '0.8.0',
+  version: '0.9.0',
   targetWinRate: 0.20,
 
   // Étages : durée totale et moment d'arrivée du boss, en secondes.
@@ -120,7 +120,8 @@ const BAL = {
     baronne: { hits: 9, heal: 1 },
     cosmo: { jumps: 1, air: 0.25, land: 22, r: 3.6 },
     capitaine: { per: 15, max: 0.45, gold: 0.15 },
-    phenix: { hp: 0.4, dmg: 0.25, boom: 90, r: 9 }
+    phenix: { hp: 0.4, dmg: 0.25, boom: 90, r: 9 },
+    jeancoq: { every: 7, dur: 4, vuln: 0.25, r: 8, dmg: 20 }
   }
 };
 if (typeof module !== 'undefined') module.exports = { BAL };

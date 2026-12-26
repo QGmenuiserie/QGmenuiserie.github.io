@@ -108,7 +108,10 @@ const HEROES = [
     var: ['Mars|#e8703a|#ffffff', 'Vénusienne|#f0c8e8|#7a3ad0', 'Petit homme vert|#7ae06a|#22202c', 'Trou noir|#1e1c30|#b06aff', 'Supernova|#ffe870|#ff4a8a'] },
   { id: 'phenix', n: 'Phénix du Dimanche', w: 'phenix', base: { dmg: 0.05, curse: 0.05 }, quest: ['lune', 'Cendre tiède'], pn: 'Renaissance', c: '#ff8a2a', a: '#ffe04a',
     p: 'Renaît une fois par partie dans une explosion, puis +25 % de dégâts.', t: 'Immortelle, mais pas le lundi.',
-    var: ['Braise|#d8402e|#ffb84a', 'Flamme bleue|#4a8aff|#a6f0ff', 'Cendres|#8a8690|#ff6a2a', 'Feu follet|#6af0a0|#ffffff', 'Soleil|#fff0a0|#ff5a1a'] }
+    var: ['Braise|#d8402e|#ffb84a', 'Flamme bleue|#4a8aff|#a6f0ff', 'Cendres|#8a8690|#ff6a2a', 'Feu follet|#6af0a0|#ffffff', 'Soleil|#fff0a0|#ff5a1a'] },
+  { id: 'jeancoq', m: 1, n: 'Jean-Coq Banquise', w: 'cocorico', base: { kb: 0.1 }, quest: ['ferme', 'Diplôme de coq (faux)'], pn: 'Aplomb total', c: '#2b3450', a: '#e8321f',
+    p: 'Chante toutes les 7 s : les ennemis proches, boss compris, doutent. Tu leur fais +25 % de dégâts pendant 4 s.', t: 'Un pingouin ? Où ça ? Moi, je suis un COQ. Le smoking, c’est mon plumage. Le poisson, mon parfum.',
+    var: ['Empereur|#1c2230|#ffb400', 'Coq gaulois|#2f5fd0|#e8321f', 'Coq au vin|#7a1f3a|#ffb84a', 'Girouette rouillée|#b8683a|#3fd0a8', 'Plaqué or|#f0c030|#e8321f'] }
 ];
 
 // mob : 5 modèles dans l'ordre des rôles de balance.js ; boss : étage 1, étage 2, final

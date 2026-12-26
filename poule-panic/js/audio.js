@@ -40,6 +40,7 @@ const Sound = (() => {
     legend: [.5, () => { arp([392, 523, 659, 784, 1046, 1318, 1568, 2093], .4, 'triangle', .09, .09); arp([196, 262, 330, 392], .8, 'sawtooth', .04, .18); hiss(1.2, .05, 6000, 'highpass'); }], syn: [.3, () => { arp([440, 554, 659, 880], .22, 'square', .045, .06); arp([880, 1108, 1318], .3, 'triangle', .05, .1); }],
     horn: [.5, () => { tone(440, .16, 'sawtooth', .09, 560); tone(660, .16, 'sawtooth', .09, 700, .17); tone(880, .7, 'sawtooth', .1, 520, .34); }], win: [1, () => arp([523, 523, 659, 784, 1046, 1318], .25, 'square', .05, .13)], lose: [1, () => { arp([392, 330, 262, 196], .35, 'triangle', .1, .22); cluck(.7, 1, .08); }],
     clang: [.1, () => tone(1400, .25, 'triangle', .05, 1100)], steam: [.2, () => hiss(.5, .09, 3200, 'highpass')], tap: [.03, () => tone(700, .04, 'square', .025, 900)], cluck: [.2, () => cluck(r(.9, 1.15))],
+    coq: [.5, () => { tone(520, .1, 'sawtooth', .06, 600); tone(520, .1, 'sawtooth', .06, 600, .13); tone(700, .16, 'sawtooth', .07, 900, .26); tone(820, .3, 'sawtooth', .07, 230, .44); tone(190, .22, 'square', .05, 130, .74); }], // un cocorico qui finit en cri de pingouin
     swing: [.09, () => hiss(.12, .05, 1800, 'bandpass')], shoot: [.08, () => tone(620, .05, 'triangle', .028, 340)], zap: [.1, () => tone(1500, .09, 'sawtooth', .025, 200)]
   };
   const WS = { swing: 'swing', beam: 'zap', chain: 'zap', nova: 'steam', proj: 'shoot', homing: 'shoot', bounce: 'shoot', boom: 'swing', radial: 'shoot', lob: 'shoot', drone: 'shoot' };
