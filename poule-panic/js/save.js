@@ -60,13 +60,13 @@ const Shop = {
 /* ---------- achats définitifs, en argent réel, sans hasard. Le paiement est dans js/pay.js ---------- */
 const Achat = {
   // un produit Google Play par personnage à débloquer et par boost ; tout nouveau personnage y entre d'office
-  all: () => [...Object.entries(BAL.achat.packs).map(([id, pack]) => ({ id, pack })), ...Object.keys(PERMS).map(k => ({ id: 'boost_' + k, perm: k })), ...HEROES.filter(h => h.quest).map(h => ({ id: 'perso_' + h.id, hen: h.id }))],
-  missing: (s, p) => p.pack.filter(h => !s.own.includes(h)),
+  all: () => [...Object.entries(BAL.achat.packs).map(([id, q]) => ({ id, pack: [...q.persos.map(hen => ({ id: 'perso_' + hen, hen })), ...q.boosts.map(perm => ({ id: 'boost_' + perm, perm }))] })), ...Object.keys(PERMS).map(k => ({ id: 'boost_' + k, perm: k })), ...HEROES.filter(h => h.quest).map(h => ({ id: 'perso_' + h.id, hen: h.id }))],
+  missing: (s, p) => p.pack.filter(q => !Achat.has(s, q)),
   has: (s, p) => p.pack ? !Achat.missing(s, p).length : p.perm ? s.perm.includes(p.perm) : s.own.includes(p.hen),
   // achats payés transmis par la boutique du téléphone, y compris les anciens après une réinstallation. Renvoie ce qui est nouveau.
-  deliver(s, list) { const all = this.all(), got = []; for (const { id } of list) { const p = all.find(p => p.id === id); if (!p || this.has(s, p)) continue; if (p.pack) s.own.push(...this.missing(s, p)); else (p.perm ? s.perm : s.own).push(p.perm || p.hen); got.push(p); } return got; },
+  deliver(s, list) { const all = this.all(), got = []; for (const { id } of list) { const p = all.find(p => p.id === id); if (!p || this.has(s, p)) continue; for (const q of p.pack ? this.missing(s, p) : [p]) (q.perm ? s.perm : s.own).push(q.perm || q.hen); got.push(p); } return got; },
   // pack face aux achats à l'unité, avec les vrais prix (montants en millionièmes) : total de ce qui manque au joueur, ou null si un prix est inconnu
-  compare(s, p, value) { const a = value(p.id), l = this.missing(s, p).map(h => value('perso_' + h)); return a && l.length && l.every(v => v && v.c === a.c) ? { n: l.length, pack: a.m, unit: l.reduce((t, v) => t + v.m, 0), c: a.c } : null; }
+  compare(s, p, value) { const a = value(p.id), l = this.missing(s, p).map(q => value(q.id)); return a && l.length && l.every(v => v && v.c === a.c) ? { n: l.length, pack: a.m, unit: l.reduce((t, v) => t + v.m, 0), c: a.c } : null; }
 };
 
 /* ---------- stockage : téléphone tout de suite, nuage de l'artefact quand il est disponible ---------- */
