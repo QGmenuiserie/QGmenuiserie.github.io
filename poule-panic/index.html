@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Poule Panic</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<canvas id="gl"></canvas><canvas id="fx"></canvas>
+<div id="hud" hidden>
+  <canvas id="mini"></canvas><div id="joy" hidden><i></i></div><div id="fps" hidden></div><div id="hurt"></div><div id="syn"></div><div id="xp"><i></i></div>
+  <div id="left"><div id="lvl"></div><div class="res"><i id="ico1"></i><span id="gold">0</span></div><div class="res"><i id="ico2"></i><span id="kills">0</span></div><div id="slots"></div></div>
+  <div id="time"></div><div id="stage"></div>
+  <div id="boss" hidden><span id="bname"></span><div><i id="bbar"></i></div></div>
+  <div id="ban"></div>
+  <div id="life"><div id="pal" hidden><i></i><span></span></div><div id="pas"></div><div class="hp"><i id="hpb"></i><i id="shb"></i><span id="hpt"></span><b id="sht"></b></div></div>
+  <button id="pause" aria-label="Pause"><i></i><i></i></button><button id="x2" aria-label="Doubler les drops avec une pub" hidden>×2<small></small></button><button id="skip" class="btn alt" hidden></button><button id="act" class="btn" hidden></button><button id="jump">Saut</button>
+</div>
+<main id="menu">
+  <header><h1><span>Poule</span> <span>Panic</span></h1><p id="sub"></p></header>
+  <nav><button id="alm" aria-label="Almanach"></button><button id="set" aria-label="Réglages"></button><button id="ami" aria-label="Jouer à deux avec un code ami"></button></nav><button id="bout" aria-label="Boutique"></button>
+  <section class="dock">
+    <div class="who"><button id="prev" aria-label="Poule précédente">‹</button><div><b id="hname"></b><span id="hquote"></span></div><button id="next" aria-label="Poule suivante">›</button></div>
+    <div id="hw" class="hw"></div><div id="hlock" hidden></div><div id="hskin" class="skins"></div>
+    <div id="maps"></div><p id="mrule"></p>
+    <div class="go"><button id="play" class="btn">Jouer</button><button id="vag" class="btn"></button><button id="boost" aria-label="Bonus pour la prochaine partie"></button><button id="resume" class="btn alt" hidden></button></div><p id="count" hidden></p>
+  </section>
+</main>
+<div id="att" class="over" hidden></div>
+<div id="over" class="over" hidden></div>
+<div id="load">Réveil du poulailler…</div>
+<script src="lib/three.min.js"></script>
+<script src="js/balance.js"></script>
+<script src="js/data.js"></script>
+<script src="js/models.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/describe.js"></script>
+<script src="js/save.js"></script>
+<script src="js/music.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/geometry.js"></script>
+<script src="js/materials.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ads.js"></script>
+<script src="js/site.js"></script>
+<script src="js/duo.js"></script>
+<script src="js/main.js"></script>
+</body></html>
