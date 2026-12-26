@@ -306,4 +306,13 @@ const SKINS = {
   galaxie: { n: 'Galaxie', r: 4, c: '#34246e', a: '#ff7ad8', t: 'Contient environ 200 milliards d’œufs.' },
   reine: { n: 'Reine du poulailler', r: 4, c: '#ffd860', a: '#e8325a', t: 'On ne la mange pas. On la vouvoie.' }
 };
-if (typeof module !== 'undefined') module.exports = { SKINS, NPCS, DIFFT, DIFFC, PACTS, PETS, RAR, RARC, STATS, WEAPONS, HEROES, MAPS, MOB_N, BOSSES, RELICS, fmtStat };
+// boosts permanents du coffre doré : effets chiffrés dans BAL.coffre.perm
+const PERMS = {
+  bec: { n: 'Bec aiguisé', ic: 'dmg', t: 'Limé tous les matins sur le bord de l’auge.' },
+  plumage: { n: 'Plumage d’hiver', ic: 'hp', t: 'Trois couches. Même en août.' },
+  pattes: { n: 'Pattes de course', ic: 'spd', t: 'Elle ne fuit pas, elle prend de l’avance.' },
+  duvet: { n: 'Duvet blindé', ic: 'armor', t: 'Doux dehors, tôle dedans.' },
+  oeil: { n: 'Œil de poule', ic: 'crit', t: 'Voit un ver à cent mètres. Et un point faible à deux.' },
+  grenier: { n: 'Grenier secret', ic: '', t: 'Personne ne sait d’où viennent ces graines.' }
+};
+if (typeof module !== 'undefined') module.exports = { PERMS, SKINS, NPCS, DIFFT, DIFFC, PACTS, PETS, RAR, RARC, STATS, WEAPONS, HEROES, MAPS, MOB_N, BOSSES, RELICS, fmtStat };

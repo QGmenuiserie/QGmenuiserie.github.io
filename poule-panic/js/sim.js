@@ -114,9 +114,9 @@ function createSim(opts) {
   const floorTime = () => waves() ? Infinity : BAL.floors[P.stage - 1].time + 25 * (F('sablier') + mt('sab'));
 
   function boot() {
-    const extra = { mode: '', wave: 0, wt: 0, wl: 0, wn: 0, up: {}, boost: '', x2: 0, x2u: 0, again: 0, down: null, ko: '', co: 0, diff: 1, foe: 0, vuln: 0, pacts: [], pets: [] };
+    const extra = { mode: '', wave: 0, wt: 0, wl: 0, wn: 0, up: {}, perm: [], boost: '', x2: 0, x2u: 0, again: 0, down: null, ko: '', co: 0, diff: 1, foe: 0, vuln: 0, pacts: [], pets: [] };
     if (opts.run) P = Object.assign(opts.run, { ...extra, ...opts.run });
-    else P = { v: 1, hero: opts.hero, map: opts.map, stage: 1, el: 0, tot: 0, lvl: 1, xp: 0, gold: 0, earned: 0, kills: 0, wk: {}, weapons: [mkW(HERO[opts.hero].w)], tomes: {}, relics: {}, bonus: {}, syn: {}, hp: 1, opened: 0, rr: 0, joker: 0, reborn: 0, muesli: 0, used: [], seed: opts.seed, bossDead: false, bosses: 0, pieces: [], ...extra, mode: opts.mode || '', up: { ...opts.up }, boost: opts.boost || '' };
+    else P = { v: 1, hero: opts.hero, map: opts.map, stage: 1, el: 0, tot: 0, lvl: 1, xp: 0, gold: 0, earned: 0, kills: 0, wk: {}, weapons: [mkW(HERO[opts.hero].w)], tomes: {}, relics: {}, bonus: {}, syn: {}, hp: 1, opened: 0, rr: 0, joker: 0, reborn: 0, muesli: 0, used: [], seed: opts.seed, bossDead: false, bosses: 0, pieces: [], ...extra, mode: opts.mode || '', up: { ...opts.up }, perm: [...opts.perm || []], boost: opts.boost || '' };
     G.P = P; H = HERO[P.hero]; M = MAP[P.map]; PV = BAL.passive[P.hero];
     if (waves()) { if (P.wl > 0 || P.wn > 0) P.wave--; P.wl = P.wn = 0; P.wt = P.wave ? BAL.waves.rest : BAL.waves.first; } // une vague interrompue est rejouée
     if (co) P.co = 1; else if (P.ko) { P.down = P.ko; P.ko = ''; } // partie à deux reprise seul
@@ -136,7 +136,7 @@ function createSim(opts) {
   function recompute() {
     S = G.S = {}; for (const k in STATS) S[k] = 0;
     const add = (m, n = 1) => { for (const k in m) S[k] += m[k] * n; };
-    add(H.base); for (const k in P.up) S[k] += BAL.shop.up[k] * P.up[k]; add(P.bonus); add(BAL.diffs[P.diff].m); for (const k in P.tomes) S[k] += P.tomes[k].v; fx = G.fx = {};
+    add(H.base); for (const k in P.up) S[k] += BAL.shop.up[k] * P.up[k]; for (const id of P.perm) for (const [k, v] of Object.entries(BAL.coffre.perm[id] || {})) if (k in S) S[k] += v; add(P.bonus); add(BAL.diffs[P.diff].m); for (const k in P.tomes) S[k] += P.tomes[k].v; fx = G.fx = {};
     for (const i in P.relics) { const r = RELICS[i]; add(r.m, P.relics[i]); if (r.fx) fx[r.fx] = P.relics[i]; }
     if (P.hero === 'kung') S.crit += PV.crit; if (P.hero === 'capitaine') S.gold += PV.gold;
     S.xp += M.mod.xp || 0; S.gold += M.mod.gold || 0;
