@@ -105,3 +105,5 @@ h1 span{display:inline-block;transform:rotate(-4deg)}h1 span+span{transform:rota
 .salle .qui{margin:12px 0}.lance .btn{font-size:22px}.btn.vio{background:linear-gradient(#b88aff,#7a4ae0 55%,#6636c8);box-shadow:var(--line),inset 0 3px 0 #dcc4ff,inset 0 -5px 0 #4a2498,0 7px 0 #0003;text-shadow:0 2px 0 #3a1a80}
 #pal{position:relative;height:20px;border-radius:11px;background:#2a1420d8;box-shadow:0 0 0 2px var(--ink);overflow:hidden;margin-bottom:5px}#pal i{position:absolute;left:0;top:0;bottom:0;border-radius:10px;background:linear-gradient(#a8e4ff 0 32%,#3fa8f0 33%,#2478d8)}#pal span{position:relative;font-size:12.5px;line-height:20px}#pal.ko{background:#c8222a}#pal.ko i{width:0!important}
 @media(max-height:520px){#bout{left:200px}.big b{width:50px;height:58px;font-size:32px}}
+#intro{z-index:60}#intro+#load{z-index:61}
+#att.choix{background:#24101c8c;pointer-events:none}#att.choix .btn{pointer-events:auto}

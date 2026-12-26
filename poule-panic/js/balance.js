@@ -1,7 +1,7 @@
 // Poule Panic : TOUS les réglages d'équilibrage. Rien d'autre dans le code ne fixe la difficulté.
 // Après un changement : node tools/simulate.js 1000
 const BAL = {
-  version: '0.7.0',
+  version: '0.8.0',
   targetWinRate: 0.20,
 
   // Étages : durée totale et moment d'arrivée du boss, en secondes.
@@ -96,9 +96,9 @@ const BAL = {
   // Partie à deux (code ami) : chacun son butin et son expérience, mêmes ennemis, même boss.
   // Quentin : « 2x plus d'ennemis et de boss ». rate : ennemis, élites et plafond ; bosses : boss par étage ; hp, boss : PV de chacun
   // xp, gold : part gardée par chacun, car le butin tombe pour les deux
-  // shield : secondes de protection pendant un choix, car le jeu ne s'arrête pas
+  // patience : secondes d'attente avant de proposer de continuer seul, quand l'ami n'a toujours pas choisi
   // lost : secondes de silence avant de proposer de continuer seul
-  coop: { rate: 2, cap: 280, bosses: 2, hp: 1.3, boss: 1.8, xp: 0.52, gold: 0.7, shield: 12, revive: { time: 4, r: 2.8, hp: 0.5 }, lost: 8 },
+  coop: { rate: 2, cap: 280, bosses: 2, hp: 1.3, boss: 1.8, xp: 0.52, gold: 0.7, patience: 30, revive: { time: 4, r: 2.8, hp: 0.5 }, lost: 8 },
 
   // Progression permanente
   unlock: { killsWithWeapon: 10000, pieces: 3 },

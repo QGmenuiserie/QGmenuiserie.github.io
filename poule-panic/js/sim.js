@@ -99,8 +99,9 @@ function createSim(opts) {
   const R = mulberry((opts.seed ^ 0x5bd1e995) || 1), rnd = (a = 1, b) => b === undefined ? R() * a : a + R() * (b - a), pick = a => a[Math.floor(R() * a.length)];
   let on = {}; for (const h of HOOKS) on[h] = opts.hooks?.[h] || (() => {});
   // co : partie à deux. L'hôte fait vivre les ennemis ; l'invité les reçoit, et lui envoie ses dégâts. Chacun calcule sa propre poule.
-  let co = opts.duo ? { host: opts.duo === 'host', mate: null, out: [], hits: new Map(), by: new Map(), dead: new Set(), fid: 0, rv: 0, choT: 0, bothT: 0, age: 0, gap: .08, asked: -1 } : null, gh = false;
-  const guest = () => co !== null && !co.host, going = () => G.state === 'play' || co !== null && G.state === 'choice', ask = (...m) => { co.out.push(m); }, beg = (...m) => { const k = m.join(); if (co.last === k && G.T - co.lastT < 1) return; co.last = k; co.lastT = G.T; ask(...m); }, // beg : demande de l'invité, pas répétée à chaque appui
+  // Dès que l'un des deux choisit une amélioration, la partie s'arrête chez les deux (stuck) jusqu'à ce que chacun ait fini.
+  let co = opts.duo ? { host: opts.duo === 'host', mate: null, out: [], hits: new Map(), by: new Map(), dead: new Set(), fid: 0, rv: 0, bothT: 0, age: 0, gap: .08, asked: -1 } : null, gh = false;
+  const guest = () => co !== null && !co.host, going = () => G.state === 'play' || co !== null && G.state === 'choice', stuck = () => co !== null && (G.state === 'choice' || !!co.mate?.busy), ask = (...m) => { co.out.push(m); }, beg = (...m) => { const k = m.join(); if (co.last === k && G.T - co.lastT < 1) return; co.last = k; co.lastT = G.T; ask(...m); }, // beg : demande de l'invité, pas répétée à chaque appui
     say = (sfx, ...b) => { on.sfx(sfx); on.banner(...b); if (co && co.host) ask('say', sfx, ...b); };
   const needPiece = opts.needPiece || (() => false);
   const G = { state: 'play', foes: [], shots: [], bad: [], zones: [], falls: [], rings: [], loot: [], arcs: [], beams: [], things: [], S: {}, P: null, pl: null, world: null, boss: null, portalOpen: false, portalSeen: false, near: null, T: 0, choice: null, guard: null, pets: [], cages: [0, 0], inp: { x: 0, z: 0, jump: 0 }, autoJump: false, rhythm: false, procs: 0, bossProcs: 0, dmgBy: {}, rarities: [0, 0, 0, 0, 0] };
@@ -172,7 +173,7 @@ function createSim(opts) {
   const proc = () => { if (gh) return; G.procs++; if (G.boss) G.bossProcs++; };
 
   function hurt(d, src, cause) {
-    if (pl.inv > 0 || P.ko || G.state !== 'play' && !(co && co.choT > BAL.coop.shield && G.state === 'choice')) return;
+    if (pl.inv > 0 || P.ko || G.state !== 'play') return;
     if (R() < Math.min(BAL.caps.dodge, S.dodge)) { on.txt(pl.x, pl.y + 2.2, pl.z, 'Raté !', '#8fe3ff', 16); pl.inv = .25; return; }
     if (P.hero === 'mamie' && pl.knit > 0) { pl.knit--; pl.inv = .6; proc(); on.txt(pl.x, pl.y + 2.2, pl.z, 'Tricoté !', '#ff9ac8', 20); on.burst(pl.x, pl.y + 1, pl.z, '#ff9ac8', 16, 6); on.sfx('clang'); return; }
     d *= (1 - armor()) * (1 + P.vuln); let ab = 0; if (pl.sh > 0) { ab = Math.min(pl.sh, d); pl.sh -= ab; d -= ab; }
@@ -432,6 +433,7 @@ function createSim(opts) {
   const use = t => { t.used = true; if (t.id >= 0 && (!co || G.things.includes(t))) P.used.push(t.id); if (G.near === t) G.near = null; };
   function openChest(t) { use(t); on.sfx('chest'); on.burst(t.x, t.y + 1, t.z, '#ffd23f', 24, 7); relicChoice(rollRelic(t.min || 0)); }
   function interact() {
+    if (stuck()) return;
     const t = G.near; if (!t || G.state !== 'play' || P.ko) return;
     if (t.k === 'portal') nextFloor();
     else if (t.k === 'chest') { const c = chestCost(); if (!t.free) { if (P.gold < c) return; P.gold -= c; P.opened++; } openChest(t); }
@@ -453,7 +455,7 @@ function createSim(opts) {
   /* ---------- choix ---------- */
   function rar(bonus = 0) { const Q = BAL.rarity, l = Math.max(.3, 1 + S.luck * Q.luckGain + bonus), w = Q.weight.map((v, i) => v * l ** Q.luckExp[i]); let t = R() * w.reduce((a, b) => a + b); for (let i = 0; i < 5; i++) if ((t -= w[i]) < 0) return i; return 0; }
   function open(c) { G.choice = c; G.state = 'choice'; G.inp.jump = 0; on.choice(c); }
-  function close() { G.choice = null; G.state = 'play'; const h = S.max; recompute(); if (S.max > h) P.hp += S.max - h; }
+  function close() { G.choice = null; G.state = 'play'; const h = S.max; recompute(); if (S.max > h) P.hp += S.max - h; if (co && pend > 0) { pend--; levelChoice(); } } // à deux, les niveaux gagnés d'un coup se choisissent à la suite, sans relancer la partie entre deux
   const synHint = (w, t) => { const [k, n] = WEAPONS[w].syn; return k === t ? { w, t, n } : null; };
   // une statistique au plafond n'est plus proposée, sauf si son tome sert encore à une synergie
   const full = k => BAL.caps[k] && S[k] >= BAL.caps[k] - 1e-6 && !((P.tomes[k]?.l || 0) < BAL.synergy.tomeLvl && P.weapons.some(w => WEAPONS[w.id].syn[0] === k && !P.syn[w.id]));
@@ -503,7 +505,7 @@ function createSim(opts) {
   const solids = (x, z) => W.solid[gcell(x) * GN + gcell(z)], gone = o => o.t && o.t.used && o.t.k !== 'shrine';
   /* ---------- joueur ---------- */
   function player(dt) {
-    const B = BAL.hero, inp = co && (P.ko || G.state === 'choice') ? { x: 0, z: 0, jump: 0 } : G.inp; let ix = inp.x, iz = inp.z, l = hyp(ix, iz); if (l > 1) { ix /= l; iz /= l; l = 1; }
+    const B = BAL.hero, inp = co && P.ko ? { x: 0, z: 0, jump: 0 } : G.inp; let ix = inp.x, iz = inp.z, l = hyp(ix, iz); if (l > 1) { ix /= l; iz /= l; l = 1; }
     const wet = pl.g && inMud(pl.x, pl.z), v = B.speed * Math.max(.4, 1 + S.spd + (pl.scare ? PV.spd : 0)) * (wet ? .65 : 1), tx = ix * v, tz = iz * v, k = 1 - Math.exp(-(pl.g ? 14 * (M.mod.grip || 1) : 7) * dt); pl.vx += (tx - pl.vx) * k; pl.vz += (tz - pl.vz) * k; let wall = false;
     if (l > .1) { pl.still = 0; pl.dir = Math.atan2(tx, tz); pl.walk += dt * v * 1.7; } else pl.still += dt;
     const blocked = (x, z) => { for (const p of W.plats) if (Math.abs(x - p.x) < p.w + .3 && Math.abs(z - p.z) < p.d + .3 && pl.y < p.top - .6) return true; return false; };
@@ -541,7 +543,7 @@ function createSim(opts) {
   /* ---------- pas de simulation ---------- */
   const keep = (a, f) => { let n = 0; for (let i = 0; i < a.length; i++) if (f(a[i])) a[n++] = a[i]; a.length = n; };
   function tick(dt) {
-    if (!going()) return; const bx = xpOn(); G.T += dt; P.tot += dt; if (bx && !xpOn()) on.banner('', 'Fin du bonus d’expérience.', 2.5); if (P.x2 > 0) P.x2 = Math.max(0, P.x2 - dt); if (endT > 0 && (endT -= dt) <= 0) return finish(true, null);
+    if (!going() || stuck()) return; const bx = xpOn(); G.T += dt; P.tot += dt; if (bx && !xpOn()) on.banner('', 'Fin du bonus d’expérience.', 2.5); if (P.x2 > 0) P.x2 = Math.max(0, P.x2 - dt); if (endT > 0 && (endT -= dt) <= 0) return finish(true, null);
     if (co) { together(dt); if (!going()) return; }
     player(dt); grid(); director(dt); if (!going()) return; if (co) ghost(dt); if (!P.ko) { passive(dt); for (const w of P.weapons) fire(w, dt); petsTick(dt); } guardTick(dt);
     if ((secT += dt) > 1) { secT -= 1; for (let i = 0; i < F('faucheuse'); i++) { const e = targets(5, 14).find(e => !e.elite && !e.boss); if (e) { G.beams.push({ a: [e.x, e.y + 5, e.z], b: [e.x, e.y, e.z], w: .2, c: '#b35be0', t: .2 }); e.hp = 0; kill(e); } } if (F('salaire') && Math.floor(P.tot) % 2 === 0) { P.gold += F('salaire'); P.earned += F('salaire'); } }
@@ -591,7 +593,7 @@ function createSim(opts) {
   const prey = (x, z) => { const m = co && co.mate; if (!m || m.ko) return pl; return P.ko || hyp(m.x - x, m.z - z) < hyp(pl.x - x, pl.z - z) ? m : pl; };
   const rep = e => { let q = co.hits.get(e.id); if (!q) co.hits.set(e.id, q = { id: e.id, d: 0, x: 0, z: 0, s: 0, w: 0, k: 0 }); return q; }; // ce que l'invité a fait à cet ennemi depuis le dernier envoi
   function together(dt) {
-    const m = co.mate, C = BAL.coop.revive; co.age += dt; co.choT = G.state === 'choice' ? co.choT + dt : 0; if (!m) return; m.age += dt;
+    const m = co.mate, C = BAL.coop.revive; co.age += dt; if (!m) return; m.age += dt;
     const k = 1 - Math.exp(-14 * dt), a = Math.min(m.age, .25), run = hyp(m.vx, m.vz) > .8; m.x += (m.nx + m.vx * a - m.x) * k; m.z += (m.nz + m.vz * a - m.z) * k; m.y += (m.ny - m.y) * k; m.fl = Math.min(m.y, m.g ? m.y : terr(m.x, m.z)); if (run) { m.still = 0; m.walk += dt * hyp(m.vx, m.vz) * 1.7; } else m.still += dt;
     if (!P.ko) { co.bothT = 0; return; }
     if (m.ko) { if ((co.bothT += dt) > .7) finish(false, P.ko); return; } co.bothT = 0;
@@ -652,7 +654,7 @@ function createSim(opts) {
     // l'ami est parti : on continue seul, avec les ennemis déjà là
     part() { if (!co) return; const ko = P.ko; for (const e of foes) { e.kx = e.kz = 0; if (e.boss) e.tm = 1.5; } co = G.co = null; if (G.state === 'over') return; if (ko) { P.ko = ''; if (opts.second && !P.again) { P.down = ko; G.state = 'down'; on.down(ko); } else finish(false, ko); } }
   };
-  Object.assign(G, { co, duo: Duo, going, xpOn, waves, nextWave, again, giveUp, doubleDrops, full, adopt, startGuard, armor, preview, snap, tick, choose, skip, reroll, interact, chestCost, recompute, need, wstat, haste, give, summonBoss, nextFloor, solidAt: (x, z, pad = 0) => { for (const o of solids(x, z)) if (!gone(o) && solidHit(o, x, z, pad)) return o; return null; }, hurt, dmg, targets, around, spawn, owned, floorTime, terr, eterr, finish, timeLeft: () => floorTime() - P.el, mkW, rollRelic, rar });
+  Object.assign(G, { co, duo: Duo, going, stuck, xpOn, waves, nextWave, again, giveUp, doubleDrops, full, adopt, startGuard, armor, preview, snap, tick, choose, skip, reroll, interact, chestCost, recompute, need, wstat, haste, give, summonBoss, nextFloor, solidAt: (x, z, pad = 0) => { for (const o of solids(x, z)) if (!gone(o) && solidHit(o, x, z, pad)) return o; return null; }, hurt, dmg, targets, around, spawn, owned, floorTime, terr, eterr, finish, timeLeft: () => floorTime() - P.el, mkW, rollRelic, rar });
   boot(); return G;
 }
 if (typeof module !== 'undefined') module.exports = { createSim, makeWorld, sampleHeight, footprint, HERO, MAP, N, HF, LIM };

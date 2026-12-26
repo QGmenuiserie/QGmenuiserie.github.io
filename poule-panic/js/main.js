@@ -30,7 +30,7 @@
     Sound.wake(); if (!set) duoLeave(); const hero = run ? run.hero : sel, mp = run ? run.map : set ? set.map : map; $('att').hidden = true; $('menu').hidden = $('over').hidden = true; $('hud').hidden = false; $('ban').textContent = ''; $('syn').className = ''; screen = 'play'; paused = false; V.yaw = 0;
     let firstBan = null; const hooks = {
       burst: V.burst, txt: V.txt, sfx: n => Sound.play(n), weapon: k => Sound.weapon(k), attack: V.attack, shake: v => V.shake = Math.max(V.shake, v), banner: (a, b, t) => G ? banner(a, b, t) : firstBan = [a, b, t], hurt: () => { $('hurt').style.opacity = .6; V.feathers(HERO[hero].c); if (navigator.vibrate) try { navigator.vibrate(25); } catch { } },
-      mate: V.mateAttack, fallen: () => { if (navigator.vibrate) try { navigator.vibrate(120); } catch { } }, piece: (h, i) => { if (!canRecord({ hero, map: mp, co: set })) return; const l = save.pieces[h] ||= []; if (!l.includes(i)) l.push(i); Store.write(); }, synergy: id => { if (canRecord({ hero, map: mp, co: set })) save.seen.s[id] = 1; const s = $('syn'); s.className = ''; void s.offsetWidth; s.className = 'go'; }, relic: i => { if (canRecord({ hero, map: mp, co: set })) save.seen.r[i] = (save.seen.r[i] || 0) + 1; }, floor: () => { if (G) { Sound.play('portal'); worldIn(); } }, pet: () => { if (G) { slots(); saveRun(); } }, over: end, down: () => setTimeout(() => G?.state === 'down' && downSheet(), 900), choice: c => setTimeout(() => G?.choice === c && showChoice(), 0)
+      mate: V.mateAttack, fallen: () => { if (navigator.vibrate) try { navigator.vibrate(120); } catch { } }, piece: (h, i) => { if (!canRecord({ hero, map: mp, co: set })) return; const l = save.pieces[h] ||= []; if (!l.includes(i)) l.push(i); Store.write(); }, synergy: id => { if (canRecord({ hero, map: mp, co: set })) save.seen.s[id] = 1; const s = $('syn'); s.className = ''; void s.offsetWidth; s.className = 'go'; }, relic: i => { if (canRecord({ hero, map: mp, co: set })) save.seen.r[i] = (save.seen.r[i] || 0) + 1; }, floor: () => { if (G) { Sound.play('portal'); worldIn(); } }, pet: () => { if (G) { slots(); saveRun(); } }, over: end, down: () => setTimeout(() => G?.state === 'down' && downSheet(), 900), choice: c => { duoSync(); setTimeout(() => G?.choice === c && showChoice(), 0); }
     };
     const boost = run ? '' : local.get(BOOSTKEY, ''); if (boost) local.set(BOOSTKEY, null); // le bonus du menu sert une seule fois
     G = createSim({ hero, map: mp, mode: set ? set.mode : opt.mode, duo: set ? duo.D.host ? 'host' : 'guest' : '', up: save.up[hero], boost: BOOSTS[boost] ? boost : '', seed: set ? set.seed : 1 + Math.floor(Math.random() * 1e9), run, hooks, second: true, needPiece: (h, i) => !save.own.includes(h) && !(save.pieces[h] || []).includes(i) }); G.autoJump = opt.auto; if (set) duo.D.attach(G);
@@ -59,9 +59,9 @@
     return `<button class="card r${o.r}" data-c="${i}" style="--r:${o.kind === 'd' ? o.c : o.kind === 'p' ? '#b07af0' : RARC[o.r]};--i:${i}" ${o.off ? 'disabled' : ''}><div class="pic">${Icons.opt(o, 58)}</div><div><em><strong>${o.kind === 'p' ? 'Pacte' : o.kind === 'd' ? o.tag : RAR[o.r]}</strong>${o.kind === 'd' ? '' : o.tag}${n > 1 ? ' ×' + n : ''}</em><span class="nom">${o.kind === 's' ? STATS[o.id][0][0].toUpperCase() + STATS[o.id][0].slice(1) : o.n}</span>${txt ? `<span class="txt">${txt}</span>` : ''}${o.syn ? `<span class="hint">Synergie possible : ${save.seen.s[o.syn.w] ? o.syn.n : '???'} (${WEAPONS[o.syn.w].n} + ${STATS[o.syn.t][3]})</span>` : ''}${o.price ? `<span class="price">${o.sold ? 'Vendu' : Icons.icon('coin', '#ffc02f', 20) + o.price + ' or'}</span>` : ''}</div>${Describe.html(rows)}</button>`;
   };
   function showChoice() {
-    const c = G.choice, P = G.P, cards = `<div class="cards">${c.opts.map(optCard).join('')}</div>`, after = () => { if (!G) return; if (G.state === 'play') { $('over').hidden = true; slots(); saveRun(); } };
+    const c = G.choice, P = G.P, cards = `<div class="cards">${c.opts.map(optCard).join('')}</div>`, after = () => { if (!G) return; duoSync(); if (G.state === 'play') { $('over').hidden = true; slots(); saveRun(); } };
     const pickFn = b => { if ('c' in b.dataset) { const o = c.opts[+b.dataset.c]; if (o && canRecord(P)) { if (o.kind === 'wn' || o.kind === 'wu') save.seen.w[o.id] = 1; if (o.kind === 't') save.seen.t[o.id] = 1; } G.choose(+b.dataset.c); } else if ('re' in b.dataset) G.reroll(); else G.skip(); after(); };
-    if (c.type === 'level') return sheet(`<h2>Niveau ${P.lvl}</h2><p>${G.co ? `La partie continue : tu es protégée ${BAL.coop.shield} secondes.` : 'Les chiffres montrent ce que tu as, puis ce que tu auras.'}</p>${cards}<div class="row"><button class="btn alt" data-re ${c.left > 0 ? '' : 'disabled'}>Relancer (${c.left})</button><button class="btn alt" data-skip>Passer (+${BAL.xp.skipGold} or)</button></div>`, pickFn);
+    if (c.type === 'level') return sheet(`<h2>Niveau ${P.lvl}</h2><p>${G.co ? 'Prends ton temps : la partie est en pause pour vous deux.' : 'Les chiffres montrent ce que tu as, puis ce que tu auras.'}</p>${cards}<div class="row"><button class="btn alt" data-re ${c.left > 0 ? '' : 'disabled'}>Relancer (${c.left})</button><button class="btn alt" data-skip>Passer (+${BAL.xp.skipGold} or)</button></div>`, pickFn);
     if (c.type === 'shrine') return sheet(`<h2>La poule d’or t’a entendue</h2><p>Un cadeau pour ta patience.</p>${cards}`, pickFn);
     if (c.type === 'relic') { const o = c.opts[0]; Sound.play(o.r === 4 ? 'legend' : o.r === 3 ? 'rare' : 'chest'); if (o.r >= 3) V.shake = .5; return sheet(`<div class="reveal r${o.r}" style="--r:${RARC[o.r]}"><div class="rays"></div><div class="egg">${Icons.r(o.id, 96)}</div></div><h2>${o.r === 4 ? 'LÉGENDAIRE !' : o.r === 3 ? 'Relique épique !' : 'Relique trouvée'}</h2>${optCard(o, 0)}<button class="btn" data-c="0">${o.r === 4 ? 'COT COT COT !' : 'Prendre'}</button>`, pickFn, 'rel'); }
     if (c.type === 'npc') { const N = NPCS[c.t.who]; Sound.play(c.t.who === 'goupil' ? 'syn' : 'cluck'); return sheet(`<h2>${N.h}</h2><p>${N.q}</p>${cards}<button class="btn alt" data-skip>Non merci</button>`, pickFn, 'npc'); }
@@ -144,7 +144,7 @@
     const D = createDuo({ host, look: myLook(), link, on: {
       peer: p => { if (duo?.D !== D) return; if (p.gone) return duoGone(); if (!G) lobby(); }, go: set => { if (duo?.D === D && MAP[set?.map]) { $('pub')?.remove(); begin(null, { map: set.map, mode: set.mode === 'vagues' ? 'vagues' : '', seed: set.seed | 0 || 1 }); } },
       full: () => stop('Cette partie a déjà deux joueurs.'), version: v => stop(`Vous n’avez pas la même version du jeu (${BAL.version} ici${/^[\d.]{1,12}$/.test(v) ? `, ${v} chez ton ami` : ''}). Rechargez-le tous les deux.`)
-    } }); link.busy = () => !!D.G; duo = { D, code, seen: '' }; D.timer = setInterval(D.beat, DUO.beat); D.flush(); if (host) lobby(); else setTimeout(() => { if (duo?.D === D && !D.peer) stop(`Aucune partie avec le code ${code}. Vérifie les lettres, et que ton ami a laissé le jeu ouvert.`); }, 9000);
+    } }); link.busy = () => !!D.G; duo = { D, code, seen: '', wait: '' }; D.timer = setInterval(D.beat, DUO.beat); D.flush(); if (host) lobby(); else setTimeout(() => { if (duo?.D === D && !D.peer) stop(`Aucune partie avec le code ${code}. Vérifie les lettres, et que ton ami a laissé le jeu ouvert.`); }, 9000);
   }
   // salle d'attente : le code en grand, les deux poules, puis l'hôte choisit la carte et lance
   function lobby(force) {
@@ -159,8 +159,13 @@
   }
   // l'ami est en pause ou ne répond plus : le jeu attend, sans rien perdre
   function duoWait() {
-    const el = $('att'), D = duo?.D; if (!D || !G?.co || G.state === 'over' || paused || !D.hold()) { if (!el.hidden) el.hidden = true; if (duo) duo.wait = ''; return false; }
-    const lost = !D.peer.paused, k = lost ? D.silence() > BAL.coop.lost ? 'perdu' : 'cherche' : 'pause'; if (duo.wait !== k) { duo.wait = k; stopInput(); el.innerHTML = `<h2>${lost ? 'Connexion…' : 'Pause'}</h2><p>${lost ? 'Je ne reçois plus rien du téléphone de ton ami. La partie attend.' : 'Ton ami a mis la partie en pause.'}</p>${k === 'cherche' ? '' : '<button class="btn alt">Continuer en solo</button>'}`; const b = el.querySelector('button'); if (b) b.onclick = duoGone; }
+    const el = $('att'), D = duo?.D, pick = !!G?.co?.mate?.busy && G.state === 'play'; if (!D || !G?.co || G.state === 'over' || paused || !D.hold() && !pick) { if (!el.hidden) el.hidden = true; if (duo) duo.wait = ''; return false; }
+    if (!D.hold()) { // l'ami choisit une amélioration : on voit la partie figée derrière, et le joystick reste sous le doigt
+      if (!duo.wait.startsWith('choix')) duo.since = performance.now(); const k = performance.now() - duo.since > BAL.coop.patience * 1000 ? 'choix long' : 'choix';
+      if (duo.wait !== k) { duo.wait = k; el.className = 'over choix'; el.innerHTML = `<h2>Ton ami choisit…</h2><p>La partie reprend dès qu’il a fini.</p>${k === 'choix' ? '' : '<button class="btn alt">Continuer en solo</button>'}`; const b = el.querySelector('button'); if (b) b.onclick = duoGone; }
+      if (el.hidden && $('over').hidden) el.hidden = false; return true;
+    }
+    const lost = !D.peer.paused, k = lost ? D.silence() > BAL.coop.lost ? 'perdu' : 'cherche' : 'pause'; if (duo.wait !== k) { duo.wait = k; stopInput(); el.className = 'over'; el.innerHTML = `<h2>${lost ? 'Connexion…' : 'Pause'}</h2><p>${lost ? 'Je ne reçois plus rien du téléphone de ton ami. La partie attend.' : 'Ton ami a mis la partie en pause.'}</p>${k === 'cherche' ? '' : '<button class="btn alt">Continuer en solo</button>'}`; const b = el.querySelector('button'); if (b) b.onclick = duoGone; }
     if (el.hidden && $('over').hidden) el.hidden = false; return true;
   }
 
@@ -180,14 +185,14 @@
 
   /* ---------- commandes ---------- */
   function stopInput() { joy = null; look = null; keys = {}; V.joy = null; if (G) G.inp.x = G.inp.z = 0; }
-  const gl = $('gl'); const jump = () => { if (G) G.inp.jump = .14; };
+  const gl = $('gl'); const jump = () => { if (G && !G.stuck()) G.inp.jump = .14; };
   gl.addEventListener('pointerdown', e => { if (screen !== 'play' || paused) return; Sound.wake(); try { gl.setPointerCapture(e.pointerId); } catch { } if (!joy && e.clientX < innerWidth * .6 && e.pointerType !== 'mouse') joy = { id: e.pointerId, x: e.clientX, y: e.clientY, ix: 0, iz: 0 }; else if (!look) look = { id: e.pointerId, x: e.clientX }; });
   gl.addEventListener('pointermove', e => { if (joy && e.pointerId === joy.id) { let x = (e.clientX - joy.x) / 44, y = (e.clientY - joy.y) / 44; const l = hyp(x, y); if (l > 1) { x /= l; y /= l; if (l > 1.5) { joy.x = e.clientX - x * 66; joy.y = e.clientY - y * 66; } } joy.ix = l < .15 ? 0 : x; joy.iz = l < .15 ? 0 : y; } else if (look && e.pointerId === look.id) { V.yaw -= (e.clientX - look.x) * .009; look.x = e.clientX; } });
   const up = e => { if (joy && e.pointerId === joy.id) joy = null; if (look && e.pointerId === look.id) look = null; }; gl.addEventListener('pointerup', up); gl.addEventListener('pointercancel', up);
   const KM = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
   addEventListener('keydown', e => { if (KM[e.code]) keys[KM[e.code]] = 1; if (screen !== 'play') return; if (e.code === 'Space' && $('over').hidden) { e.preventDefault(); if (!e.repeat) jump(); } if (e.code === 'KeyE') G.interact(); if (e.code === 'Escape' || e.code === 'KeyP') pause(); }); addEventListener('keyup', e => { if (KM[e.code]) keys[KM[e.code]] = 0; });
   $('prev').onclick = () => turn(-1); $('next').onclick = () => turn(1); const go = m => { if (!ownH(sel) || !ownM(map)) return; opt.mode = m; local.set(OPTKEY, opt); begin(); }; $('play').onclick = () => go(''); $('vag').onclick = () => go('vagues'); $('resume').onclick = () => { const r = local.get(RUNKEY, null); if (r && HERO[r.hero] && MAP[r.map]) begin(r); else { local.set(RUNKEY, null); render(); } };
-  $('alm').onclick = () => { Sound.wake(); almanac(); }; $('set').onclick = () => { Sound.wake(); settings(); }; $('pause').onclick = pause; $('x2').onclick = dropsSheet; $('skip').onclick = () => { if (G && !paused) G.nextWave(); }; $('bout').onclick = () => { Sound.wake(); shop(); }; $('ami').onclick = () => { Sound.wake(); duoMain(); }; $('boost').onclick = () => { Sound.wake(); boostSheet(); }; $('act').onclick = () => G?.interact(); $('jump').addEventListener('pointerdown', e => { e.preventDefault(); Sound.wake(); jump(); });
+  $('alm').onclick = () => { Sound.wake(); almanac(); }; $('set').onclick = () => { Sound.wake(); settings(); }; $('pause').onclick = pause; $('x2').onclick = dropsSheet; $('skip').onclick = () => { if (G && !paused && !G.stuck()) G.nextWave(); }; $('bout').onclick = () => { Sound.wake(); shop(); }; $('ami').onclick = () => { Sound.wake(); duoMain(); }; $('boost').onclick = () => { Sound.wake(); boostSheet(); }; $('act').onclick = () => G?.interact(); $('jump').addEventListener('pointerdown', e => { e.preventDefault(); Sound.wake(); jump(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (screen === 'play') { saveRun(); pause(); } Sound.sleep(); } else Sound.resume(); duoSync(); }); for (const n of ['contextmenu', 'gesturestart']) document.addEventListener(n, e => e.preventDefault()); addEventListener('resize', () => V.resize());
 
   addEventListener('pointerdown', () => Sound.wake(), true); for (const n of ['pointerup', 'touchend', 'click']) addEventListener(n, () => Sound.wake(true), true);
@@ -196,10 +201,10 @@
   let last = performance.now(), saveT = 0;
   // chaque carte a son allure ; la dernière minute accélère
   function tune() { if (screen === 'menu') return Sound.music('menu', 1, false); const r = .165 / MAP[G.P.map].bpm; Sound.music(G.boss || G.waves() && G.P.wt <= 0 && G.P.wave % 5 === 0 ? 'boss' : 'play', r * (G.timeLeft() < 60 ? 1.07 : 1), paused || G.state !== 'play' || screen === 'end'); }
-  let stepK = 0;
+  let stepK = 0, veil = false; // veil : le logo du studio couvre tout, inutile de calculer le menu derrière
   function frame(dt) {
-    tune(); const zd = $('over').hidden ? null : $('over').querySelector('[data-d=zik]'); if (zd) setT(zd, 'Musique ' + Sound.etat());
-    if (screen === 'menu') return V.drawMenu(dt, HERO[sel].w); const live = screen === 'play' && !paused && G.going() && !duoWait();
+    if (veil) return; tune(); const zd = $('over').hidden ? null : $('over').querySelector('[data-d=zik]'); if (zd) setT(zd, 'Musique ' + Sound.etat());
+    if (screen === 'menu') return V.drawMenu(dt, HERO[sel].w); const live = screen === 'play' && !paused && G.going() && !duoWait() && !G.stuck();
     if (live) {
       let x = joy ? joy.ix : 0, z = joy ? joy.iz : 0; if (keys.l) x--; if (keys.r) x++; if (keys.u) z--; if (keys.d) z++; const s = Math.sin(V.yaw), c = Math.cos(V.yaw); if (!G.auto) { G.inp.x = x * c + z * s; G.inp.z = -x * s + z * c; } V.joy = joy;
       const n = dt > 1 / 28 ? 2 : 1; for (let i = 0; i < n && G.going(); i++) G.tick(dt / n); const sk = Math.floor(G.pl.walk / PI); if (sk !== stepK) { stepK = sk; if (G.pl.g && !G.P.ko) Sound.play('step'); } if (screen === 'play') { hud(dt); if ((saveT += dt) > 5) { saveT = 0; saveRun(); } }
@@ -207,5 +212,11 @@
   }
   function loop(t) { requestAnimationFrame(loop); if (window.__stop) { last = t; return; } const raw = (t - last) / 1000, dt = Math.min(.05, raw); last = t; if (dt <= 0) return; if (screen === 'play' && raw < .2) V.perf(raw); frame(dt); }
   window.poule = { duoMain, duoOpen, get duo() { return duo; }, shop, gift, V, save, Store, opt, frame, begin, menu, almanac, settings, end, get G() { return G; }, get screen() { return screen; } };
-  $('load').hidden = true; menu(); requestAnimationFrame(loop); Store.cloud();
+  // Logo du studio, une fois le jeu prêt : le menu est déjà dessiné derrière et apparaît à la fin.
+  // Le son demande un toucher sur une page web ; l'application Android, elle, l'autorise dès l'ouverture.
+  function opening() {
+    const el = $('intro'), done = () => { veil = false; el.remove(); }; if (window.PouleNatif && opt.son) Sound.wake(); V.drawMenu(.016, HERO[sel].w); veil = true;
+    const run = StudioIntro.play(el, { sound: () => opt.son ? Sound.ctx : null, onReveal: () => veil = false, onEnd: done }); el.onclick = () => run.skip();
+  }
+  menu(); opening(); $('load').hidden = true; requestAnimationFrame(loop); Store.cloud();
 }
