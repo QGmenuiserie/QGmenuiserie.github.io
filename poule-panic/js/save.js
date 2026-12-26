@@ -1,6 +1,6 @@
 // Poule Panic : progression permanente. Le format est versionné ; une vieille sauvegarde est convertie, jamais effacée.
 const SAVE_V = 1, KEY = 'poulepanic.save', RUNKEY = 'poulepanic.run', BOOSTKEY = 'poulepanic.boost', OPTKEY = 'poulepanic.opt';
-const blankSave = () => ({ v: SAVE_V, at: 0, kills: 0, runs: 0, wins: {}, wk: {}, pieces: {}, own: ['rousse', 'colonel'], maps: ['ferme'], skin: {}, sel: 'rousse', map: 'ferme', seen: { w: {}, t: {}, r: {}, s: {} }, best: { time: 0, kills: 0, lvl: 0, wave: 0 }, grain: 0, spent: 0, up: {}, skins: [], dress: {}, perm: [], cofIn: 0, cofOut: 0, pity: 0, jetons: [] });
+const blankSave = () => ({ v: SAVE_V, at: 0, kills: 0, runs: 0, wins: {}, wk: {}, pieces: {}, own: ['rousse', 'colonel'], maps: ['ferme'], skin: {}, sel: 'rousse', map: 'ferme', seen: { w: {}, t: {}, r: {}, s: {} }, best: { time: 0, kills: 0, lvl: 0, wave: 0 }, grain: 0, spent: 0, up: {}, skins: [], dress: {}, perm: [] });
 function migrate(s) { // chaque future version ajoute ici une étape : if (s.v < 2) { ... s.v = 2; }
   if (!s || typeof s !== 'object') return blankSave();
   const b = blankSave(), o = { ...b, ...s, seen: { ...b.seen, ...s.seen }, best: { ...b.best, ...s.best } }; if (s.grain === undefined) o.grain = Math.floor((s.kills || 0) / BAL.grain.perKills); // avant la boutique : les éliminations passées rapportent des graines
@@ -11,7 +11,7 @@ function mergeSaves(a, b) {
   a = migrate(a); b = migrate(b); const n = a.at >= b.at ? a : b, mx = (x, y) => { const o = { ...x }; for (const k in y) o[k] = Math.max(o[k] || 0, y[k]); return o; }, un = (x, y) => [...new Set([...x, ...y])], pc = { ...a.pieces };
   const ups = { ...a.up }; for (const k in b.up) ups[k] = mx(ups[k] || {}, b.up[k]);
   for (const k in b.pieces) pc[k] = un(pc[k] || [], b.pieces[k]);
-  return { ...n, kills: Math.max(a.kills, b.kills), runs: Math.max(a.runs, b.runs), wins: mx(a.wins, b.wins), wk: mx(a.wk, b.wk), pieces: pc, own: un(a.own, b.own), maps: un(a.maps, b.maps), seen: { w: mx(a.seen.w, b.seen.w), t: mx(a.seen.t, b.seen.t), r: mx(a.seen.r, b.seen.r), s: mx(a.seen.s, b.seen.s) }, best: mx(a.best, b.best), grain: Math.max(a.grain, b.grain), spent: Math.max(a.spent, b.spent), up: ups, skins: un(a.skins, b.skins), perm: un(a.perm, b.perm), cofIn: Math.max(a.cofIn, b.cofIn), cofOut: Math.max(a.cofOut, b.cofOut), jetons: un(a.jetons, b.jetons).slice(-100) };
+  return { ...n, kills: Math.max(a.kills, b.kills), runs: Math.max(a.runs, b.runs), wins: mx(a.wins, b.wins), wk: mx(a.wk, b.wk), pieces: pc, own: un(a.own, b.own), maps: un(a.maps, b.maps), seen: { w: mx(a.seen.w, b.seen.w), t: mx(a.seen.t, b.seen.t), r: mx(a.seen.r, b.seen.r), s: mx(a.seen.s, b.seen.s) }, best: mx(a.best, b.best), grain: Math.max(a.grain, b.grain), spent: Math.max(a.spent, b.spent), up: ups, skins: un(a.skins, b.skins), perm: un(a.perm, b.perm) };
 }
 const local = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } } };
 
@@ -30,7 +30,7 @@ const Progress = {
     const i = MAPS.findIndex(m => m.id === P.map), nx = MAPS[i + 1]; if (nx && P.bosses >= 2 && (!P.co || s.maps.includes(P.map)) && !s.maps.includes(nx.id)) { s.maps.push(nx.id); r.maps.push(nx.id); }
     s.best.time = Math.max(s.best.time, Math.round(P.tot)); s.best.kills = Math.max(s.best.kills, P.kills); s.best.lvl = Math.max(s.best.lvl, P.lvl); s.best.wave = Math.max(s.best.wave || 0, P.wave || 0); r.heroes = this.checkUnlocks(s); return r;
   },
-  grains(P, win) { const G = BAL.grain; return Math.floor((Math.floor(P.kills / G.perKills) + P.bosses * G.boss + (win ? G.win : 0) + (P.wave || 0) * G.wave) * (1 + (P.perm?.includes('grenier') ? BAL.coffre.perm.grenier.grain : 0))); },
+  grains(P, win) { const G = BAL.grain; return Math.floor((Math.floor(P.kills / G.perKills) + P.bosses * G.boss + (win ? G.win : 0) + (P.wave || 0) * G.wave) * (1 + (P.perm?.includes('grenier') ? BAL.achat.perm.grenier.grain : 0))); },
   // poules encore verrouillées que cette partie a fait avancer, la plus proche d'abord
   towards(s, P) { return HEROES.filter(h => h.quest && !s.own.includes(h.id) && P.wk[h.w]).sort((a, b) => (s.wk[b.w] || 0) - (s.wk[a.w] || 0)); },
   canDouble(s, P) { return !P.doubled && P.boost !== 'gain' && (this.grains(P) > 0 || this.towards(s, P).some(h => (s.wk[h.w] || 0) < BAL.unlock.killsWithWeapon)); },
@@ -57,25 +57,16 @@ const Shop = {
   }
 };
 
-/* ---------- coffre doré : acheté en argent réel, ouvert ici. Le paiement est dans js/pay.js ---------- */
-const Coffre = {
-  left: s => s.cofIn - s.cofOut, // coffres payés, pas encore ouverts
-  hens: s => HEROES.filter(h => h.quest && !s.own.includes(h.id)).map(h => h.id), // toute nouvelle poule à débloquer y entre d'office
-  perms: s => Object.keys(PERMS).filter(k => !s.perm.includes(k)),
-  sure(s) { return this.hens(s).length ? Math.max(1, BAL.coffre.sure - s.pity) : 0; }, // au plus tard dans n coffres
-  odds(s) { // chances réelles du prochain coffre, celles qui sont affichées
-    if (this.sure(s) === 1) return [['poule', 1]]; const o = BAL.coffre.odds, full = { poule: this.hens(s), boost: this.perms(s), skin: Shop.left(s) }, l = Object.keys(full).filter(k => full[k].length).map(k => [k, o[k] / 100]);
-    return [...l, ['graines', 1 - l.reduce((a, x) => a + x[1], 0)]];
-  },
-  open(s, rnd = Math.random) {
-    if (this.left(s) < 1) return null; const k = draw(this.odds(s), rnd); s.cofOut++; s.pity = k === 'poule' ? 0 : s.pity + 1;
-    if (k === 'poule') { const hen = pickOne(this.hens(s), rnd); s.own.push(hen); return { hen }; }
-    if (k === 'boost') { const perm = pickOne(this.perms(s), rnd); s.perm.push(perm); return { perm }; }
-    if (k === 'skin') return { skin: Shop.newSkin(s, rnd) };
-    s.grain += BAL.coffre.grain; return { grain: BAL.coffre.grain };
-  },
-  // achats payés transmis par la boutique du téléphone. Le même achat peut arriver plusieurs fois : son jeton ne compte qu'une fois.
-  deliver(s, list) { let n = 0; for (const { id, jeton } of list) { const q = BAL.coffre.lots[id]; if (!q || !jeton || s.jetons.includes(jeton)) continue; s.jetons.push(jeton); s.cofIn += q; n += q; } s.jetons = s.jetons.slice(-100); return n; }
+/* ---------- achats définitifs, en argent réel, sans hasard. Le paiement est dans js/pay.js ---------- */
+const Achat = {
+  // un produit Google Play par personnage à débloquer et par boost ; tout nouveau personnage y entre d'office
+  all: () => [...Object.entries(BAL.achat.packs).map(([id, pack]) => ({ id, pack })), ...Object.keys(PERMS).map(k => ({ id: 'boost_' + k, perm: k })), ...HEROES.filter(h => h.quest).map(h => ({ id: 'perso_' + h.id, hen: h.id }))],
+  missing: (s, p) => p.pack.filter(h => !s.own.includes(h)),
+  has: (s, p) => p.pack ? !Achat.missing(s, p).length : p.perm ? s.perm.includes(p.perm) : s.own.includes(p.hen),
+  // achats payés transmis par la boutique du téléphone, y compris les anciens après une réinstallation. Renvoie ce qui est nouveau.
+  deliver(s, list) { const all = this.all(), got = []; for (const { id } of list) { const p = all.find(p => p.id === id); if (!p || this.has(s, p)) continue; if (p.pack) s.own.push(...this.missing(s, p)); else (p.perm ? s.perm : s.own).push(p.perm || p.hen); got.push(p); } return got; },
+  // pack face aux achats à l'unité, avec les vrais prix (montants en millionièmes) : total de ce qui manque au joueur, ou null si un prix est inconnu
+  compare(s, p, value) { const a = value(p.id), l = this.missing(s, p).map(h => value('perso_' + h)); return a && l.length && l.every(v => v && v.c === a.c) ? { n: l.length, pack: a.m, unit: l.reduce((t, v) => t + v.m, 0), c: a.c } : null; }
 };
 
 /* ---------- stockage : téléphone tout de suite, nuage de l'artefact quand il est disponible ---------- */
@@ -93,4 +84,4 @@ const Store = {
     } catch { }
   }
 };
-if (typeof module !== 'undefined') module.exports = { Coffre, Shop, blankSave, migrate, mergeSaves, Progress, SAVE_V };
+if (typeof module !== 'undefined') module.exports = { Achat, Shop, blankSave, migrate, mergeSaves, Progress, SAVE_V };

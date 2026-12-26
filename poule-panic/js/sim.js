@@ -136,7 +136,7 @@ function createSim(opts) {
   function recompute() {
     S = G.S = {}; for (const k in STATS) S[k] = 0;
     const add = (m, n = 1) => { for (const k in m) S[k] += m[k] * n; };
-    add(H.base); for (const k in P.up) S[k] += BAL.shop.up[k] * P.up[k]; for (const id of P.perm) for (const [k, v] of Object.entries(BAL.coffre.perm[id] || {})) if (k in S) S[k] += v; add(P.bonus); add(BAL.diffs[P.diff].m); for (const k in P.tomes) S[k] += P.tomes[k].v; fx = G.fx = {};
+    add(H.base); for (const k in P.up) S[k] += BAL.shop.up[k] * P.up[k]; for (const id of P.perm) for (const [k, v] of Object.entries(BAL.achat.perm[id] || {})) if (k in S) S[k] += v; add(P.bonus); add(BAL.diffs[P.diff].m); for (const k in P.tomes) S[k] += P.tomes[k].v; fx = G.fx = {};
     for (const i in P.relics) { const r = RELICS[i]; add(r.m, P.relics[i]); if (r.fx) fx[r.fx] = P.relics[i]; }
     if (P.hero === 'kung') S.crit += PV.crit; if (P.hero === 'capitaine') S.gold += PV.gold;
     S.xp += M.mod.xp || 0; S.gold += M.mod.gold || 0;

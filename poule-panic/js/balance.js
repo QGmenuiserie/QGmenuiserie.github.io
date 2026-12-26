@@ -1,7 +1,7 @@
 // Poule Panic : TOUS les réglages d'équilibrage. Rien d'autre dans le code ne fixe la difficulté.
 // Après un changement : node tools/simulate.js 1000
 const BAL = {
-  version: '0.10.0',
+  version: '0.11.0',
   targetWinRate: 0.20,
 
   // Étages : durée totale et moment d'arrivée du boss, en secondes.
@@ -84,15 +84,10 @@ const BAL = {
     skinOdds: [60, 0, 28, 10, 2]                                  // commun, (peu commun), rare, épique, légendaire
   },
 
-  // Coffre doré, acheté en argent réel (js/pay.js). Chances en %, affichées avant l'achat. Quand une catégorie est vide, sa part va aux graines.
-  // sure : une poule est garantie au plus tard au bout de ce nombre de coffres. grain : graines du lot de consolation.
-  // perm : boosts permanents, un seul exemplaire de chacun par joueur, valables pour toutes ses poules. Volontairement légers.
-  // lots : coffres par produit Google Play. L'identifiant d'un produit créé dans la Play Console ne se change plus.
-  coffre: {
-    odds: { poule: 8, boost: 12, skin: 20, graines: 60 }, sure: 10, grain: 150,
-    lots: { coffre_1: 1, coffre_5: 5, coffre_10: 10 },
-    perm: { bec: { dmg: 0.03 }, plumage: { hp: 5 }, pattes: { spd: 0.02 }, duvet: { armor: 0.02 }, oeil: { crit: 0.02 }, grenier: { grain: 0.2 } }
-  },
+  // Achats en argent réel (js/pay.js) : sans hasard, chaque personnage et chaque boost se choisit. Les prix se règlent dans la Play Console.
+  // perm : boosts permanents, un seul exemplaire de chacun par joueur, valables pour tous ses personnages. Volontairement légers.
+  // packs : contenu fixe, écrit dans la boutique. Un personnage ajouté plus tard n'y entre pas, sauf si on l'écrit ici : il serait alors offert aux anciens acheteurs.
+  achat: { packs: { pack_persos: ['minute', 'mamie', 'kung', 'mouillee', 'prof', 'roti', 'disco', 'poulpoule', 'baronne', 'capitaine', 'cosmo', 'phenix', 'jeancoq'] }, perm: { bec: { dmg: 0.03 }, plumage: { hp: 5 }, pattes: { spd: 0.02 }, duvet: { armor: 0.02 }, oeil: { crit: 0.02 }, grenier: { grain: 0.2 } } },
 
   // Mode Vagues : pas de fin, pas de boss, pas de limite de temps
   waves: {

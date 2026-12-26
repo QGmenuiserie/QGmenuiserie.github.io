@@ -306,7 +306,7 @@ const SKINS = {
   galaxie: { n: 'Galaxie', r: 4, c: '#34246e', a: '#ff7ad8', t: 'Contient environ 200 milliards d’œufs.' },
   reine: { n: 'Reine du poulailler', r: 4, c: '#ffd860', a: '#e8325a', t: 'On ne la mange pas. On la vouvoie.' }
 };
-// boosts permanents du coffre doré : effets chiffrés dans BAL.coffre.perm
+// boosts permanents vendus à l'unité : effets chiffrés dans BAL.achat.perm
 const PERMS = {
   bec: { n: 'Bec aiguisé', ic: 'dmg', t: 'Limé tous les matins sur le bord de l’auge.' },
   plumage: { n: 'Plumage d’hiver', ic: 'hp', t: 'Trois couches. Même en août.' },
