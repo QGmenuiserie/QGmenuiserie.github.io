@@ -1,7 +1,7 @@
 // Poule Panic : TOUS les réglages d'équilibrage. Rien d'autre dans le code ne fixe la difficulté.
 // Après un changement : node tools/simulate.js 1000
 const BAL = {
-  version: '0.13.0',
+  version: '0.14.0',
   targetWinRate: 0.20,
 
   // Étages : durée totale et moment d'arrivée du boss, en secondes.
