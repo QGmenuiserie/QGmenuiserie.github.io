@@ -1,6 +1,6 @@
 // Poule Panic : progression permanente. Le format est versionné ; une vieille sauvegarde est convertie, jamais effacée.
 const SAVE_V = 1, KEY = 'poulepanic.save', RUNKEY = 'poulepanic.run', BOOSTKEY = 'poulepanic.boost', OPTKEY = 'poulepanic.opt';
-const blankSave = () => ({ v: SAVE_V, at: 0, kills: 0, runs: 0, wins: {}, wk: {}, pieces: {}, own: ['rousse', 'colonel'], maps: ['ferme'], skin: {}, sel: 'rousse', map: 'ferme', seen: { w: {}, t: {}, r: {}, s: {} }, best: { time: 0, kills: 0, lvl: 0, wave: 0 }, grain: 0, spent: 0, up: {}, skins: [], dress: {}, perm: [] });
+const blankSave = () => ({ v: SAVE_V, at: 0, kills: 0, runs: 0, wins: {}, wk: {}, pieces: {}, own: ['rousse', 'colonel'], maps: ['ferme'], skin: {}, sel: 'rousse', map: 'ferme', seen: { w: {}, t: {}, r: {}, s: {} }, best: { time: 0, kills: 0, lvl: 0, wave: 0 }, grain: 0, spent: 0, up: {}, skins: [], dress: {}, cible: '', perm: [] });
 function migrate(s) { // chaque future version ajoute ici une étape : if (s.v < 2) { ... s.v = 2; }
   if (!s || typeof s !== 'object') return blankSave();
   const b = blankSave(), o = { ...b, ...s, seen: { ...b.seen, ...s.seen }, best: { ...b.best, ...s.best } }; if (s.grain === undefined) o.grain = Math.floor((s.kills || 0) / BAL.grain.perKills); // avant la boutique : les éliminations passées rapportent des graines

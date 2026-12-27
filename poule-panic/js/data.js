@@ -32,34 +32,34 @@ const STATS = {
 // k = comportement dans le moteur ; syn = [tome compatible, nom de la synergie]
 const WEAPONS = {
   oeuf: { n: 'Lance-œufs', ic: 'egg', c: '#fff3d6', k: 'proj', d: 11, cd: 0.62, sp: 22, pi: 1, sh: 'ball', r: 0.45, t: 'Tire des œufs frais sur l’ennemi le plus proche.', syn: ['qty', 'Omelette générale'] },
-  vapeur: { n: 'Soupape à vapeur', ic: 'wave', c: '#d8f0f4', k: 'nova', d: 15, cd: 1.75, r: 5, kb: 2, t: 'Un jet de vapeur brûle tout autour de toi.', syn: ['size', 'Cuisson sous pression'] },
-  sabre: { n: 'Sabre de parade', ic: 'sword', c: '#7fd4ff', k: 'swing', d: 21, cd: 0.95, r: 3.7, arc: 2.3, t: 'Balaie devant toi, avec les honneurs.', syn: ['armor', 'Garde républicaine'] },
+  vapeur: { n: 'Soupape à vapeur', ic: 'wave', c: '#d8f0f4', k: 'nova', d: 18, cd: 1.75, r: 5, kb: 2, t: 'Un jet de vapeur brûle tout autour de toi.', syn: ['size', 'Cuisson sous pression'] },
+  sabre: { n: 'Sabre de parade', ic: 'sword', c: '#7fd4ff', k: 'swing', d: 25, cd: 0.95, r: 3.7, arc: 2.3, t: 'Balaie devant toi, avec les honneurs.', syn: ['armor', 'Garde républicaine'] },
   aiguilles: { n: 'Aiguilles à tricoter', ic: 'arrow', c: '#ff9ac8', k: 'proj', d: 14, cd: 0.95, sp: 28, pi: 4, sh: 'spike', r: 0.45, t: 'Transpercent toute la file. Une maille à l’endroit.', syn: ['crit', 'Point de croix'] },
-  nunchaku: { n: 'Nunchakus de paille', ic: 'katana', c: '#ffe07a', k: 'swing', d: 11, cd: 0.52, r: 4.4, arc: 1.4, t: 'Coups très rapides, un peu étroits.', syn: ['critd', 'Poing du Poussin'] },
-  plumes: { n: 'Plumes de panique', ic: 'feather', c: '#c9d6ff', k: 'radial', d: 9, cd: 1.1, q: 7, sp: 15, pi: 1, sh: 'spike', r: 0.4, t: 'Des plumes partent dans tous les sens.', syn: ['spd', 'Courage, fuyons'] },
-  fiole: { n: 'Éprouvette instable', ic: 'flask', c: '#9be03a', k: 'lob', d: 9.5, cd: 1.9, r: 2.7, sp: 10, pool: 3.6, t: 'Éclate en flaque toxique. Ne pas goûter.', syn: ['dur', 'Réaction en chaîne'] },
-  braises: { n: 'Sillage de braises', ic: 'flame', c: '#ff6a2a', k: 'trail', d: 6.5, cd: 0.33, r: 1.6, life: 2.8, t: 'Tes pattes laissent un chemin de feu.', syn: ['jump', 'Pattes sur le gril'] },
-  disco: { n: 'Boules à facettes', ic: 'disco', c: '#e8b0ff', k: 'orbit', d: 14, cd: 0.28, q: 2, r: 3, t: 'Tournent autour de toi, en rythme.', syn: ['pspd', 'Fièvre du samedi soir'] },
-  encre: { n: 'Jet d’encre', ic: 'ink', c: '#5a4bd6', k: 'pool', d: 11, cd: 1.35, r: 2.7, life: 3.2, slow: 0.5, t: 'Flaque collante qui ralentit et blesse.', syn: ['mag', 'Marée noire'] },
+  nunchaku: { n: 'Nunchakus de paille', ic: 'katana', c: '#ffe07a', k: 'swing', d: 15, cd: 0.52, r: 4.4, arc: 1.4, t: 'Coups très rapides, un peu étroits.', syn: ['critd', 'Poing du Poussin'] },
+  plumes: { n: 'Plumes de panique', ic: 'feather', c: '#c9d6ff', k: 'radial', d: 13, cd: 1.1, q: 7, sp: 15, pi: 1, sh: 'spike', r: 0.4, t: 'Des plumes partent dans tous les sens.', syn: ['spd', 'Courage, fuyons'] },
+  fiole: { n: 'Éprouvette instable', ic: 'flask', c: '#9be03a', k: 'lob', d: 8.5, cd: 1.9, r: 2.7, sp: 10, pool: 3.6, t: 'Éclate en flaque toxique. Ne pas goûter.', syn: ['dur', 'Réaction en chaîne'] },
+  braises: { n: 'Sillage de braises', ic: 'flame', c: '#ff6a2a', k: 'trail', d: 22, cd: 0.33, r: 1.6, life: 2.8, t: 'Tes pattes laissent un chemin de feu.', syn: ['jump', 'Pattes sur le gril'] },
+  disco: { n: 'Boules à facettes', ic: 'disco', c: '#e8b0ff', k: 'orbit', d: 48, cd: 0.28, q: 2, r: 3, t: 'Tournent autour de toi, en rythme.', syn: ['pspd', 'Fièvre du samedi soir'] },
+  encre: { n: 'Jet d’encre', ic: 'ink', c: '#5a4bd6', k: 'pool', d: 9.4, cd: 1.35, r: 2.7, life: 3.2, slow: 0.5, t: 'Flaque collante qui ralentit et blesse.', syn: ['mag', 'Marée noire'] },
   bat: { n: 'Nuée de roussettes', ic: 'bat', c: '#e02848', k: 'homing', d: 9, cd: 0.85, q: 2, sp: 14, pi: 1, sh: 'spike', r: 0.4, heal: 1, t: 'Cherchent leur cible et te rapportent un peu de vie.', syn: ['steal', 'Banquet de minuit'] },
-  ovni: { n: 'Rayon ovni', ic: 'laser', c: '#6fff9a', k: 'beam', d: 20, cd: 1.5, r: 17, w: 0.55, t: 'Traverse toute la file d’attente.', syn: ['xp', 'Troisième type'] },
+  ovni: { n: 'Rayon ovni', ic: 'laser', c: '#6fff9a', k: 'beam', d: 27, cd: 1.5, r: 17, w: 0.55, t: 'Traverse toute la file d’attente.', syn: ['xp', 'Troisième type'] },
   canon: { n: 'Canon à maïs', ic: 'bomb', c: '#ffc02f', k: 'lob', d: 24, cd: 1.6, r: 2.8, sp: 11, t: 'Tir en cloche, explosion de pop-corn.', syn: ['gold', 'Trésor soufflé'] },
   phenix: { n: 'Pluie de phénix', ic: 'meteor', c: '#ff7a3a', k: 'rain', d: 33, cd: 2.3, r: 3, t: 'Tombe du ciel sur les attroupements.', syn: ['curse', 'Fin du monde, acte II'] },
   fourche: { n: 'Fourche de ferme', ic: 'fork', c: '#c8ccd4', k: 'beam', d: 18, cd: 1.05, r: 7.5, w: 0.95, t: 'Estoc droit devant. Trois trous d’un coup.', syn: ['thorn', 'Botte piquante'] },
-  rouleau: { n: 'Rouleau à pâtisserie', ic: 'bread', c: '#e0a050', k: 'swing', d: 23, cd: 1.6, r: 3.9, arc: 6.3, kb: 2, t: 'Tour complet, gros recul.', syn: ['kb', 'Pâte feuilletée'] },
-  poivre: { n: 'Moulin à poivre', ic: 'gun', c: '#b8a890', k: 'proj', d: 8, cd: 1.2, q: 5, sp: 20, pi: 0, sh: 'box', r: 0.35, spread: 0.7, kb: 1.6, t: 'Une volée de grains à bout portant.', syn: ['dmg', 'Steak au poivre'] },
+  rouleau: { n: 'Rouleau à pâtisserie', ic: 'bread', c: '#e0a050', k: 'swing', d: 34, cd: 1.6, r: 3.9, arc: 6.3, kb: 2, t: 'Tour complet, gros recul.', syn: ['kb', 'Pâte feuilletée'] },
+  poivre: { n: 'Moulin à poivre', ic: 'gun', c: '#b8a890', k: 'proj', d: 10.5, cd: 1.2, q: 5, sp: 20, pi: 0, sh: 'box', r: 0.35, spread: 0.7, kb: 1.6, t: 'Une volée de grains à bout portant.', syn: ['dmg', 'Steak au poivre'] },
   mais: { n: 'Maïs sauteur', ic: 'corn', c: '#ffd84a', k: 'bounce', d: 13, cd: 1.3, sp: 16, pi: 5, sh: 'box', r: 0.6, t: 'Ricoche d’ennemi en ennemi.', syn: ['luck', 'Grain de folie'] },
   crepe: { n: 'Crêpe boomerang', ic: 'pizza', c: '#ffcf80', k: 'boom', d: 13, cd: 1.15, sp: 16, sh: 'disc', r: 0.95, t: 'Part, traverse tout, et revient tiède.', syn: ['size', 'Chandeleur'] },
   paille: { n: 'Tornade de paille', ic: 'tornado', c: '#f0d890', k: 'tornado', d: 9, cd: 2.5, r: 1.9, life: 3.6, sp: 6, t: 'Se promène en emportant le mobilier.', syn: ['dur', 'Avis de tempête'] },
   ruche: { n: 'Ruche vexée', ic: 'bee', c: '#ffcf2f', k: 'homing', d: 6, cd: 1.1, q: 4, sp: 10, pi: 1, sh: 'box', r: 0.35, t: 'Vexées, nombreuses, motivées.', syn: ['qty', 'Essaim syndical'] },
-  cloture: { n: 'Clôture électrique', ic: 'bolt', c: '#6ff0ff', k: 'chain', d: 17, cd: 1, q: 3, r: 10, t: 'L’éclair rebondit d’ennemi en ennemi.', syn: ['cd', 'Court-circuit'] },
-  odeur: { n: 'Odeur de poulailler', ic: 'cloud', c: '#b7e34a', k: 'aura', d: 6.5, cd: 0.42, r: 3.1, t: 'Brûle tout ce qui s’approche trop.', syn: ['regen', 'Fumet réparateur'] },
-  terrier: { n: 'Trou de ver (de terre)', ic: 'hole', c: '#8a3ff0', k: 'pool', d: 8, cd: 4, r: 4.2, life: 2.6, pull: 9, far: 1, t: 'Aspire les ennemis et les broie.', syn: ['mag', 'Horizon des asticots'] },
-  mines: { n: 'Œufs piégés', ic: 'mine', c: '#ff6a5a', k: 'mine', d: 30, cd: 1.6, r: 2.6, life: 14, t: 'Cot. Boum.', syn: ['shield', 'Coquille de noix'] },
+  cloture: { n: 'Clôture électrique', ic: 'bolt', c: '#6ff0ff', k: 'chain', d: 18, cd: 1, q: 3, r: 10, t: 'L’éclair rebondit d’ennemi en ennemi.', syn: ['cd', 'Court-circuit'] },
+  odeur: { n: 'Odeur de poulailler', ic: 'cloud', c: '#b7e34a', k: 'aura', d: 11, cd: 0.42, r: 3.1, t: 'Brûle tout ce qui s’approche trop.', syn: ['regen', 'Fumet réparateur'] },
+  terrier: { n: 'Trou de ver (de terre)', ic: 'hole', c: '#8a3ff0', k: 'pool', d: 7, cd: 4, r: 4.2, life: 2.6, pull: 9, far: 1, t: 'Aspire les ennemis et les broie.', syn: ['mag', 'Horizon des asticots'] },
+  mines: { n: 'Œufs piégés', ic: 'mine', c: '#ff6a5a', k: 'mine', d: 42, cd: 1.6, r: 2.6, life: 14, t: 'Cot. Boum.', syn: ['shield', 'Coquille de noix'] },
   girouette: { n: 'Girouette de combat', ic: 'drone', c: '#8fe3c0', k: 'drone', d: 8, cd: 0.4, sp: 24, pi: 0, sh: 'box', r: 0.35, t: 'Tourne au-dessus de toi et tire en grinçant.', syn: ['pspd', 'Rose des vents'] },
   foin: { n: 'Botte de foin', ic: 'anvil', c: '#e8c050', k: 'rain', d: 52, cd: 2.2, r: 2.1, stun: 1.2, one: 1, t: 'Tombe sur le plus costaud et l’assomme.', syn: ['hp', 'Poids lourd'] },
   nugget: { n: 'Nugget surgelé', ic: 'ice', c: '#a6f0ff', k: 'proj', d: 15, cd: 0.9, sp: 18, pi: 2, sh: 'box', r: 0.55, freeze: 0.9, t: 'Gèle les ennemis sur place.', syn: ['critd', 'Chaîne du froid'] },
-  bouillon: { n: 'Dé de bouillon', ic: 'die', c: '#e8a050', k: 'bounce', d: 11, cd: 1, sp: 17, pi: 3, sh: 'box', r: 0.55, dice: 1, t: 'Dégâts multipliés au hasard, de 1 à 3,5.', syn: ['luck', 'Six sur six'] },
+  bouillon: { n: 'Dé de bouillon', ic: 'die', c: '#e8a050', k: 'bounce', d: 10, cd: 1, sp: 17, pi: 3, sh: 'box', r: 0.55, dice: 1, t: 'Dégâts multipliés au hasard, de 1 à 3,5.', syn: ['luck', 'Six sur six'] },
   cocorico: { n: 'Cocorico sonique', ic: 'horn', c: '#ff9be0', k: 'nova', d: 23, cd: 2.4, r: 7, kb: 3.4, t: 'Un cri qui repousse toute la foule.', syn: ['dodge', 'Réveil en fanfare'] }
 };
 for (const id in WEAPONS) { const w = WEAPONS[id]; w.id = id; w.q ??= 1; }
@@ -74,10 +74,10 @@ const HEROES = [
     p: '+8 % de vitesse d’attaque toutes les 5 s sans être touché (max 40 %).', t: 'Trente ans de basse-cour, zéro défaite avouée.',
     var: ['Camouflage|#7a8a4a|#d8362a', 'Grand uniforme|#2f4f9a|#ffd23f', 'Hiver russe|#dfeef8|#4a8ad8', 'Garde noire|#33303c|#e8432e', 'Maréchal|#e8c050|#c8203a'] },
   { id: 'minute', n: 'Cocotte-Minute', w: 'vapeur', base: { size: 0.05 }, quest: ['ferme', 'Joint de couvercle'], pn: 'Sous pression', c: '#c8ccd4', a: '#e8432e',
-    p: 'Lâche un souffle de vapeur toutes les 6 s. Encaisser accélère la pression.', t: 'Siffle quand elle est contrariée. Elle siffle souvent.',
+    p: 'Lâche un souffle de vapeur toutes les 5 s. Encaisser accélère la pression.', t: 'Siffle quand elle est contrariée. Elle siffle souvent.',
     var: ['Cuivre|#d08a4a|#e8432e', 'Fonte|#4a4a58|#ff8a3a', 'Émail bleu|#4a90d8|#ffd23f', 'Rose bonbon|#f49ac0|#c8203a', 'Titane|#a8f0e8|#ff5ad0'] },
   { id: 'mamie', n: 'Mamie Poularde', w: 'aiguilles', base: { regen: 0.2 }, quest: ['foret', 'Pelote de laine'], pn: 'Cotte de mailles', c: '#d8cfe4', a: '#ff7ab8',
-    p: 'Tricote un écran qui annule un coup, toutes les 13 s (2 en réserve).', t: 'Vise juste depuis 1951.',
+    p: 'Tricote un écran qui annule un coup, toutes les 15 s (2 en réserve).', t: 'Vise juste depuis 1951.',
     var: ['Mauve|#b08ad0|#ff7ab8', 'Écossaise|#c84a4a|#3f8a5a', 'Naphtaline|#eef4f0|#8fb8d8', 'Bigoudi noir|#4a4058|#ffb84a', 'Reine mère|#f0d070|#a03ad0'] },
   { id: 'kung', n: 'Kung-Poule', w: 'nunchaku', base: { crit: 0.08 }, quest: ['foret', 'Ceinture effilochée'], pn: 'Double bec', c: '#f7f0dc', a: '#22202c',
     p: '+8 % de critique. Chaque critique frappe une seconde fois (45 % des dégâts).', t: 'A appris seule, dans un miroir.',
@@ -86,13 +86,13 @@ const HEROES = [
     p: 'Ennemi tout proche : +30 % de vitesse d’attaque, +20 % de course.', t: 'A peur de tout, surtout des flaques.',
     var: ['Ciré jaune|#ffe04a|#3a7ad8', 'Grenouille|#7ac85a|#ff8a3a', 'Orage|#5a6480|#ffe04a', 'Canard en plastique|#ffcf2f|#ff6a2a', 'Aqua divine|#6ff0e8|#ffffff'] },
   { id: 'prof', n: 'Professeur Coquille', w: 'fiole', base: { xp: 0.05 }, quest: ['desert', 'Page de thèse'], pn: 'Protocole croisé', c: '#fdfdf6', a: '#6cc644',
-    p: 'Chaque arme différente qui touche un ennemi lui fait subir +8 % de dégâts (max 4).', t: 'A démontré que l’œuf est arrivé en premier. Par la poste.',
+    p: 'Chaque arme différente qui touche un ennemi lui fait subir +5 % de dégâts (max 4).', t: 'A démontré que l’œuf est arrivé en premier. Par la poste.',
     var: ['Craie|#d8e4e0|#4a90d8', 'Radioactif|#c8f04a|#4a4a58', 'Violet de gentiane|#8a6ad8|#ffd23f', 'Matière noire|#24222e|#6fff9a', 'Prix Nobel|#ffd860|#3a6ad8'] },
   { id: 'roti', n: 'Poulet Rôti', w: 'braises', base: { dmg: 0.05 }, quest: ['desert', 'Broche tordue'], pn: 'Peau croustillante', c: '#c8783a', a: '#ff6a2a',
     p: '30 % de chances d’enflammer l’ennemi pendant 3 s à chaque coup.', t: 'Techniquement prêt. Moralement, non.',
     var: ['Au citron|#e8d060|#7ac83a', 'Tandoori|#d8482e|#ffd23f', 'Brûlé|#3a2c28|#ff6a2a', 'Laqué|#8a2c22|#ffb84a', 'Du dimanche|#ffc060|#fff3d6'] },
   { id: 'disco', n: 'Disco-Poule', w: 'disco', base: { spd: 0.05 }, quest: ['glace', 'Facette de miroir'], pn: 'Dans le rythme', c: '#ff7ad0', a: '#6ff0ff',
-    p: 'Deux secondes sur quatre, +40 % de dégâts.', t: 'N’a pas entendu que 1979 était fini.',
+    p: 'Deux secondes sur quatre, +55 % de dégâts.', t: 'N’a pas entendu que 1979 était fini.',
     var: ['Paillettes|#e8d8ff|#ff5ad0', 'Néon|#4affc0|#ff3a8a', 'Funk|#ff9a2a|#8a3ad0', 'Boîte noire|#2a2438|#6ff0ff', 'Boule dorée|#ffd84a|#ffffff'] },
   { id: 'poulpoule', n: 'Poulpoule', w: 'encre', base: { dur: 0.08 }, quest: ['marais', 'Ventouse perdue'], pn: 'Huit bras', c: '#e8788a', a: '#5a4bd6',
     p: '22 % de chances qu’une arme attaque deux fois.', t: 'Un accident d’aquarium. On n’en parle pas.',
@@ -116,10 +116,10 @@ const HEROES = [
 
 // mob : 5 modèles dans l'ordre des rôles de balance.js ; boss : étage 1, étage 2, final
 const MAPS = [
-  { id: 'ferme', n: 'La Basse-Cour', t: 'Des collines, du foin et des voisins affamés.', rule: 'Aucune règle spéciale.', mod: {},
+  { id: 'ferme', n: 'La Basse-Cour', t: 'Des collines, du foin et des voisins affamés.', rule: 'Idéale pour débuter : ennemis un peu plus faibles.', mod: {},
     sky: ['#58b8e8', '#ffe9b0'], fog: '#e8e0b0', sun: '#fff2d0', hemi: ['#e0f4ff', '#7a8a3a'], ground: ['#78b83c', '#98cc48', '#5c9a38'], rock: '#a07a50', wall: '#b8583a', top: '#e8c860', decor: 'ferme',
     mobs: ['rat', 'fouine', 'corbeau', 'blaireau', 'herisson'], bosses: ['goupil', 'tracteur', 'renardking'], bpm: .165 },
-  { id: 'foret', n: 'Le Bois du Renard', t: 'Des sapins, des champignons et trop d’yeux.', rule: 'Élites deux fois plus fréquentes, 15 % d’XP en plus.', mod: { elite: 2, xp: .15 },
+  { id: 'foret', n: 'Le Bois du Renard', t: 'Des sapins, des champignons et trop d’yeux.', rule: 'Élites deux fois plus fréquentes, 15 % d’XP en plus, mais ennemis nettement plus forts.', mod: { elite: 2, xp: .15 },
     sky: ['#3f8f8a', '#f0c890'], fog: '#c8c890', sun: '#ffe8b0', hemi: ['#c8f0e0', '#4a6a3a'], ground: ['#4f8f3f', '#68a848', '#3d7838'], rock: '#7a6a5a', wall: '#7a6048', top: '#6aa848', decor: 'foret',
     mobs: ['renardeau', 'champi', 'hibou', 'ours', 'crapaud'], bosses: ['souche', 'cerf', 'loup'], bpm: .17 },
   { id: 'desert', n: 'Le Désert Pané', t: 'Des dunes de chapelure et des nuggets revanchards.', rule: 'Ennemis 6 % plus rapides, 40 % d’or en plus.', mod: { speed: 1.06, gold: .4 },
@@ -134,7 +134,7 @@ const MAPS = [
   { id: 'cuisine', n: 'La Cuisine Infernale', t: 'Le chef a dit poulet. Le chef a faim.', rule: 'Des boulettes brûlantes tombent du plafond.', mod: { hazard: 5 },
     sky: ['#5a1a2a', '#ff8a3a'], fog: '#c8603a', sun: '#ffc890', hemi: ['#ffd0a8', '#7a2a2a'], ground: ['#7a4a48', '#92584e', '#643c42'], rock: '#c84a2e', wall: '#b8b0b0', top: '#e8e0d8', decor: 'cuisine',
     mobs: ['frite', 'saucisse', 'spatule', 'marmite', 'piment'], bosses: ['grillepain', 'mixeur', 'chef'], bpm: .15 },
-  { id: 'lune', n: 'La Lune-Œuf', t: 'La NASA nous ment : c’est une coquille.', rule: 'Gravité réduite de moitié : sauts immenses.', mod: { grav: .5 },
+  { id: 'lune', n: 'La Lune-Œuf', t: 'La NASA nous ment : c’est une coquille.', rule: 'Gravité réduite de moitié : sauts immenses. Ennemis plus forts.', mod: { grav: .5 },
     sky: ['#14122e', '#5a3a8a'], fog: '#4a3a78', sun: '#e8e8ff', hemi: ['#d8d0ff', '#5a4a80'], ground: ['#c8c0d8', '#e0d8ec', '#a8a0c0'], rock: '#8a7ab0', wall: '#7a70a8', top: '#d8d0ec', decor: 'lune',
     mobs: ['alien', 'robot', 'ovni', 'golem', 'oeil'], bosses: ['rover', 'reine', 'omelette'], bpm: .19 }
 ];
@@ -237,7 +237,7 @@ Collection de coquilles|3|!coquille|15 ennemis vaincus rendent 3 de bouclier.
 Muesli de champion|3|!muesli|+1 PV max tous les 40 ennemis vaincus.
 Météo capricieuse|3|!meteo|Une météorite tombe tous les 25 ennemis vaincus.
 Aimant de casse auto|3|!aimant|Toutes les 25 s, aspire toute l’XP.
-Tirelire de guerre|3|!riche|+1 % de dégâts par tranche de 25 pièces (max 60 %).
+Tirelire de guerre|3|!riche|+1 % de dégâts par tranche de 15 pièces (max 60 %).
 Girouette magique|3|!boussole|Tu repères le portail de presque deux fois plus loin.
 Stagiaire de la Faucheuse|4|!faucheuse|Élimine un ennemi simple proche chaque seconde.
 Joker de belle-mère|4|!joker|Ressuscite une fois avec 50 % des PV.

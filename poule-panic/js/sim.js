@@ -94,7 +94,7 @@ const HIT = { x: 0, z: 0, d: 0 }; // normale et distance au bord, réutilisées 
 function solidHit(o, x, z, pad) { const px = x - o.x, pz = z - o.z, k = clamp(px * o.ux + pz * o.uz, -o.l, o.l), dx = px - o.ux * k, dz = pz - o.uz * k, R = o.r + pad, q = dx * dx + dz * dz; if (q >= R * R) return false; const d = Math.sqrt(q); if (d > 1e-4) { HIT.x = dx / d; HIT.z = dz / d; } else { HIT.x = -o.uz; HIT.z = o.ux; } HIT.d = R - d; return true; }
 
 /* ---------- partie ---------- */
-const HOOKS = ['burst', 'txt', 'sfx', 'banner', 'shake', 'attack', 'piece', 'synergy', 'relic', 'floor', 'over', 'weapon', 'hurt', 'choice', 'pet', 'down', 'mate', 'fallen'];
+const HOOKS = ['burst', 'txt', 'sfx', 'banner', 'shake', 'attack', 'piece', 'synergy', 'relic', 'floor', 'over', 'weapon', 'hurt', 'choice', 'pet', 'down', 'mate', 'fallen', 'got'];
 function createSim(opts) {
   const R = mulberry((opts.seed ^ 0x5bd1e995) || 1), rnd = (a = 1, b) => b === undefined ? R() * a : a + R() * (b - a), pick = a => a[Math.floor(R() * a.length)];
   let on = {}; for (const h of HOOKS) on[h] = opts.hooks?.[h] || (() => {});
@@ -108,15 +108,15 @@ function createSim(opts) {
   let S, P, pl, W, M, H, PV, fx = {}, foes = G.foes, spawnAcc = 0, eliteT = 0, swarmT = 0, endT = 0, pend = 0, hazardT = 3, secT = 0, magT = 0, uid = 1;
   const cells = Array.from({ length: 1764 }, () => []);
   const F = k => fx[k] || 0, terr = (x, z) => sampleHeight(W.hg, x, z), eterr = (x, z) => sampleHeight(W.eg, x, z);
-  const waves = () => P.mode === 'vagues', mins = () => waves() ? BAL.waves.minutes(Math.max(1, P.wave)) : P.tot / 60, mt = k => co && co.mate ? co.mate[k] || 0 : 0, hard = () => (1 + S.curse + mt('curse')) * BAL.enemy.difficulty * BAL.diffs[P.diff].foe * (1 + P.foe + mt('foe')) * (waves() ? BAL.waves.foe(P.wave) : 1), armor = () => Math.min(BAL.caps.armor, S.armor);
+  const waves = () => P.mode === 'vagues', mins = () => waves() ? BAL.waves.minutes(Math.max(1, P.wave)) : P.tot / 60, mt = k => co && co.mate ? co.mate[k] || 0 : 0, hard = () => (1 + (S.curse + mt('curse')) * BAL.curse.foe) * BAL.enemy.difficulty * BAL.diffs[P.diff].foe * (BAL.maps[P.map] || 1) * (1 + P.foe + mt('foe')) * (waves() ? BAL.waves.foe(P.wave) : 1), floorK = k => waves() ? 1 : BAL.floors[P.stage - 1][k], armor = () => Math.min(BAL.caps.armor, S.armor);
   const mkW = (id, d = 1) => ({ id, lvl: 1, d, cd: 1, q: 0, r: 1, t: .3 });
   const inMud = (x, z) => W.muds.length && W.mud[clamp(z + HF | 0, 0, N - 1) * N + clamp(x + HF | 0, 0, N - 1)];
   const floorTime = () => waves() ? Infinity : BAL.floors[P.stage - 1].time + 25 * (F('sablier') + mt('sab'));
 
   function boot() {
-    const extra = { mode: '', wave: 0, wt: 0, wl: 0, wn: 0, up: {}, perm: [], boost: '', x2: 0, x2u: 0, again: 0, down: null, ko: '', co: 0, diff: 1, foe: 0, vuln: 0, pacts: [], pets: [] };
+    const extra = { mode: '', wave: 0, wt: 0, wl: 0, wn: 0, up: {}, perm: [], want: '', rp: 0, boost: '', x2: 0, x2u: 0, again: 0, down: null, ko: '', co: 0, diff: opts.diff ?? 1, foe: 0, vuln: 0, pacts: [], pets: [] };
     if (opts.run) P = Object.assign(opts.run, { ...extra, ...opts.run });
-    else P = { v: 1, hero: opts.hero, map: opts.map, stage: 1, el: 0, tot: 0, lvl: 1, xp: 0, gold: 0, earned: 0, kills: 0, wk: {}, weapons: [mkW(HERO[opts.hero].w)], tomes: {}, relics: {}, bonus: {}, syn: {}, hp: 1, opened: 0, rr: 0, joker: 0, reborn: 0, muesli: 0, used: [], seed: opts.seed, bossDead: false, bosses: 0, pieces: [], ...extra, mode: opts.mode || '', up: { ...opts.up }, perm: [...opts.perm || []], boost: opts.boost || '' };
+    else P = { v: 1, hero: opts.hero, map: opts.map, stage: 1, el: 0, tot: 0, lvl: 1, xp: 0, gold: 0, earned: 0, kills: 0, wk: {}, weapons: [mkW(HERO[opts.hero].w)], tomes: {}, relics: {}, bonus: {}, syn: {}, hp: 1, opened: 0, rr: 0, joker: 0, reborn: 0, muesli: 0, used: [], seed: opts.seed, bossDead: false, bosses: 0, pieces: [], ...extra, mode: opts.mode || '', up: { ...opts.up }, perm: [...opts.perm || []], want: WEAPONS[opts.want] ? opts.want : '', boost: opts.boost || '' };
     G.P = P; H = HERO[P.hero]; M = MAP[P.map]; PV = BAL.passive[P.hero];
     if (waves()) { if (P.wl > 0 || P.wn > 0) P.wave--; P.wl = P.wn = 0; P.wt = P.wave ? BAL.waves.rest : BAL.waves.first; } // une vague interrompue est rejouée
     if (co) P.co = 1; else if (P.ko) { P.down = P.ko; P.ko = ''; } // partie à deux reprise seul
@@ -139,7 +139,7 @@ function createSim(opts) {
     add(H.base); for (const k in P.up) S[k] += BAL.shop.up[k] * P.up[k]; for (const id of P.perm) for (const [k, v] of Object.entries(BAL.achat.perm[id] || {})) if (k in S) S[k] += v; add(P.bonus); add(BAL.diffs[P.diff].m); for (const k in P.tomes) S[k] += P.tomes[k].v; fx = G.fx = {};
     for (const i in P.relics) { const r = RELICS[i]; add(r.m, P.relics[i]); if (r.fx) fx[r.fx] = P.relics[i]; }
     if (P.hero === 'kung') S.crit += PV.crit; if (P.hero === 'capitaine') S.gold += PV.gold;
-    S.xp += M.mod.xp || 0; S.gold += M.mod.gold || 0;
+    S.xp += M.mod.xp || 0; S.gold += M.mod.gold || 0; for (const k of ['xp', 'gold', 'luck']) S[k] += Math.max(0, S.curse) * BAL.curse[k];
     S.max = Math.round(BAL.hero.hp + S.hp + P.muesli); if (P.hp > S.max) P.hp = S.max;
     for (const w of P.weapons) { const [t, n] = WEAPONS[w.id].syn; if (!P.syn[w.id] && w.lvl >= BAL.synergy.weaponLvl && (P.tomes[t]?.l || 0) >= BAL.synergy.tomeLvl) { P.syn[w.id] = 1; if (quiet) continue; on.synergy(w.id); on.sfx('syn'); on.banner(n, `Synergie découverte : ${WEAPONS[w.id].n} + ${STATS[t][3]}`, 3.5); } }
   }
@@ -191,10 +191,11 @@ function createSim(opts) {
 
   /* ---------- dégâts ---------- */
   const cell = v => clamp((v + 84) / 4 | 0, 0, 41);
-  function grid() { for (const c of cells) c.length = 0; for (const e of foes) cells[cell(e.x) * 42 + cell(e.z)].push(e); }
+  const busy = []; // cases occupées : on ne vide que celles-là
+  function grid() { for (const c of busy) c.length = 0; busy.length = 0; for (const e of foes) { const c = cells[cell(e.x) * 42 + cell(e.z)]; if (!c.length) busy.push(c); c.push(e); } }
   function around(x, z, r, fn) {
     const m = r + 3, a = cell(x - m), b = cell(x + m), c = cell(z - m), d = cell(z + m);
-    for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) { const l = cells[i * 42 + j]; for (let k = 0; k < l.length; k++) { const e = l[k]; if (e.hp > 0) { const q = hyp(e.x - x, e.z - z); if (q < r + e.r) fn(e, q); } } }
+    for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) { const l = cells[i * 42 + j]; for (let k = 0; k < l.length; k++) { const e = l[k]; if (e.hp > 0) { const X = e.x - x, Z = e.z - z, Q = r + e.r; if (X * X + Z * Z > Q * Q * 1.0001) continue; const q = hyp(X, Z); if (q < Q) fn(e, q); } } }
   }
   function targets(n, r, x = pl.x, z = pl.z) { const a = []; around(x, z, r, (e, d) => a.push([d, e])); a.sort((p, q) => p[0] - q[0]); const o = []; for (let i = 0; i < n && i < a.length; i++) o.push(a[i][1]); return o; }
   const push = (e, f, x = pl.x, z = pl.z) => { if (e.boss) return; const d = hyp(e.x - x, e.z - z) || 1; if (e.elite) f *= .35; e.kx += (e.x - x) / d * f; e.kz += (e.z - z) / d * f; };
@@ -204,7 +205,7 @@ function createSim(opts) {
     if (w && P.syn[w]) m *= 1 + BAL.synergy.dmg * (F('recette') ? 2 : 1);
     if (F('canape') && pl.still > .4) m *= 1 + F('canape'); if (F('vol') && !pl.g) m *= 1 + .5 * F('vol');
     if (F('sangfroid') && P.hp < S.max / 2) m *= 1 + .45 * F('sangfroid'); if (F('elan') && pl.still === 0) m *= 1 + .5 * F('elan') * Math.min(1, S.spd + .5);
-    if (F('riche')) m *= 1 + Math.min(.6, P.gold / 2500) * F('riche');
+    if (F('riche')) m *= 1 + Math.min(.6, Math.floor(P.gold / BAL.gold.rich) / 100) * F('riche');
     if (F('chasse') && (e.elite || e.boss)) m *= 1 + .35 * F('chasse'); if (F('frais') && e.hp >= e.max) m *= 1 + .6 * F('frais');
     if (P.hero === 'disco' && G.rhythm) { m *= 1 + PV.dmg; proc(); }
     else if (P.hero === 'cosmo' && !pl.g) { m *= 1 + PV.air; proc(); }
@@ -246,7 +247,7 @@ function createSim(opts) {
     on.burst(e.x, e.y + e.h * .4, e.z, e.boss ? '#ffd23f' : '#fff3d6', e.boss ? 60 : e.elite ? 24 : 6, e.boss ? 14 : 6); on.sfx(e.boss ? 'bossdie' : e.elite ? 'elite' : 'pop');
     if (e.boss) { const o = foes.find(q => q.boss && q !== e && q.hp > 0); if (!o) return bossDown(e); G.boss = o; on.shake(.7); for (let i = 0; i < 8; i++) drop(e.x + rnd(-2, 2), e.y, e.z + rnd(-2, 2), 1, Math.ceil((4 + P.stage * 3) * Math.max(.3, 1 + S.gold))); return on.banner('Et d’un !', 'Il en reste un.', 2.5); }
     const g = Math.max(.3, 1 + S.gold); drop(e.x, e.y, e.z, 0, e.xp);
-    if (R() < BAL.gold.mob) drop(e.x, e.y, e.z, 1, Math.ceil((1 + mins() * .3) * g)); if (R() < BAL.drops.heal) drop(e.x, e.y, e.z, 2, BAL.drops.healValue); if (R() < BAL.drops.magnet) drop(e.x, e.y, e.z, 3, 0);
+    if (R() < BAL.gold.mob) drop(e.x, e.y, e.z, 1, Math.ceil((1 + mins() * BAL.gold.perMin) * g)); if (R() < BAL.drops.heal) drop(e.x, e.y, e.z, 2, BAL.drops.healValue); if (R() < BAL.drops.magnet) drop(e.x, e.y, e.z, 3, 0);
     if (e.elite) { G.things.push({ k: 'chest', x: e.x, z: e.z, y: eterr(e.x, e.z), free: true, id: -uid++ }); for (let i = 0; i < 6; i++) drop(e.x + rnd(-1.5, 1.5), e.y, e.z + rnd(-1.5, 1.5), 1, Math.ceil(2 * g)); }
     if (!own) return;
     if (F('popcorn') && R() < .08 * F('popcorn')) boom(e.x, e.y, e.z, 2.8, 16 + P.lvl * 2, '#ffe9a0', { fx: 1 });
@@ -331,14 +332,14 @@ function createSim(opts) {
   function spawn(slot, o = {}) {
     if (guest()) return; const E = BAL.enemy, D = E.slots[slot], m = mins(); let x = o.x, z = o.z;
     if (x === undefined) for (let t = 0, c = lead(); t < 8; t++) { const a = rnd(TAU), d = rnd(21, 30); x = c.x + Math.sin(a) * d; z = c.z + Math.cos(a) * d; if (Math.abs(x) < LIM && Math.abs(z) < LIM) break; }
-    x = clamp(x, -LIM, LIM); z = clamp(z, -LIM, LIM); const id = co ? newId() : 0, sc = o.elite ? 2 : co ? size(id) : rnd(.9, 1.12), hp = D.hp * E.hpScale(m) * hard() * (o.elite ? E.elite.hp : E.mob.hp) * (o.hp || 1) * (co ? BAL.coop.hp : 1);
+    x = clamp(x, -LIM, LIM); z = clamp(z, -LIM, LIM); const id = co ? newId() : 0, sc = o.elite ? 2 : co ? size(id) : rnd(.9, 1.12), hp = D.hp * E.hpScale(m) * hard() * floorK('hp') * (o.elite ? E.elite.hp : E.mob.hp) * (o.hp || 1) * (co ? BAL.coop.hp : 1);
     const e = mob(slot, x, z, sc, hp, o); foes.push(e); if (co) { e.id = id; e.sl = slot; co.by.set(id, e); }
   }
   // en duo, la taille d'un ennemi se déduit de son numéro : pas besoin de l'envoyer
   const size = id => .9 + .22 * (id * .618 % 1), newId = () => { do co.fid = (co.fid + 1) % 4096; while (co.by.has(co.fid)); return co.fid; };
   function mob(slot, x, z, sc, hp, o) {
     const E = BAL.enemy, D = E.slots[slot], m = mins();
-    return { k: M.mobs[slot], x, z, y: eterr(x, z) + (D.fly || 0), hp, max: hp, v: D.v * rnd(.9, 1.1) * E.speedScale(m) * (M.mod.speed || 1), d: D.d * E.dmgScale(m) * hard() * (o.elite ? E.elite.d : E.mob.d), r: D.r * sc, h: 1.6 * sc, sc, elite: !!o.elite, xp: D.xp * (o.elite ? E.elite.xp : 1), kx: 0, kz: 0, stun: 0, slow: 0, fl: 0, dot: 0, ph: rnd(6), fly: D.fly || 0, shoot: D.shoot ? rnd(1, 3) : 0, born: .25, face: 0, hk: 0, bt: -1, gd: o.guard || (G.guard && !o.elite && R() < BAL.cage.lure ? 1 : 0), gt: 0 };
+    return { k: M.mobs[slot], x, z, y: eterr(x, z) + (D.fly || 0), hp, max: hp, v: D.v * rnd(.9, 1.1) * E.speedScale(m) * (M.mod.speed || 1), d: D.d * E.dmgScale(m) * hard() * floorK('d') * (o.elite ? E.elite.d : E.mob.d), r: D.r * sc, h: 1.6 * sc, sc, elite: !!o.elite, xp: D.xp * (o.elite ? E.elite.xp : 1), kx: 0, kz: 0, stun: 0, slow: 0, fl: 0, dot: 0, ph: rnd(6), fly: D.fly || 0, shoot: D.shoot ? rnd(1, 3) : 0, born: .25, face: 0, hk: 0, bt: -1, gd: o.guard || (G.guard && !o.elite && R() < BAL.cage.lure ? 1 : 0), gt: 0 };
   }
   // Mode Vagues : repos, puis une vague à éliminer entièrement, et ainsi de suite sans fin
   function nextWave() { if (!waves() || P.wt <= 0 || !going()) return false; if (guest()) { beg('wave', P.wave); return true; } P.wt = 0; P.wave++; P.wl = P.wn = Math.round(BAL.waves.count(P.wave) * (co ? BAL.coop.rate : 1)); spawnAcc = 0; const n = waveHorn(P.wn); for (let i = 0; i < n; i++) spawn(Math.floor(R() * slotsNow()), { elite: true }); return true; }
@@ -363,7 +364,7 @@ function createSim(opts) {
     if (!P.bossDead && !G.boss && P.el >= F0.boss) summonBoss();
     if (G.portalOpen && left < 30 && left + dt >= 30) { say('horn', '30 secondes !', 'Trouve le portail.', 3); }
     if (left <= 0 && endT <= 0) { on.banner('', '', 0); return finish(false, 'temps'); }
-    let rate = E.rate(m) * (1 + (S.curse + mt('curse')) * .9) * (co ? BAL.coop.rate : 1), cap = E.cap(m); if (G.boss) rate *= BAL.boss.minionRate; else if (G.portalOpen) rate *= E.afterBoss; if (swarmT > 0) { swarmT -= dt; rate *= E.swarm.rate; cap = E.swarm.cap; } if (co) cap = Math.min(BAL.coop.cap, cap * BAL.coop.rate);
+    let rate = E.rate(m) * (1 + (S.curse + mt('curse')) * BAL.curse.rate) * (co ? BAL.coop.rate : 1), cap = E.cap(m); if (G.boss) rate *= BAL.boss.minionRate; else if (G.portalOpen) rate *= E.afterBoss; if (swarmT > 0) { swarmT -= dt; rate *= E.swarm.rate; cap = E.swarm.cap; } if (co) cap = Math.min(BAL.coop.cap, cap * BAL.coop.rate);
     if (endT > 0) rate = 0; spawnAcc += dt * rate; const av = E.slots.filter(s => s.from <= m).length;
     while (spawnAcc > 1) { spawnAcc--; if (foes.length < cap) spawn(Math.floor(R() ** 1.25 * av)); }
     if (!G.boss && endT <= 0 && (eliteT -= dt) < 0) { eliteT = E.elite.every / (M.mod.elite || 1) / (co ? BAL.coop.rate : 1); spawn(Math.floor(R() * av), { elite: true }); say('', '', 'Un ennemi d’élite approche.', 2); }
@@ -395,10 +396,10 @@ function createSim(opts) {
 
   /* ---------- boss ---------- */
   function summonBoss() {
-    const i = P.stage - 1; for (let k = 0, n = co ? BAL.coop.bosses : 1; k < n; k++) { const c = lead(), a = rnd(TAU), b = bossAt(clamp(c.x + Math.sin(a) * 15, -66, 66), clamp(c.z + Math.cos(a) * 15, -66, 66), BAL.boss.hp[i] * hard() * (co ? BAL.coop.boss : 1)); if (co) { b.id = newId(); co.by.set(b.id, b); b.ai = k; b.tm += k * .9; } }
+    const i = P.stage - 1; for (let k = 0, n = co ? BAL.coop.bosses : 1; k < n; k++) { const c = lead(), a = rnd(TAU), b = bossAt(clamp(c.x + Math.sin(a) * 15, -66, 66), clamp(c.z + Math.cos(a) * 15, -66, 66), BAL.boss.hp[i] * hard() * floorK('hp') * (co ? BAL.coop.boss : 1)); if (co) { b.id = newId(); co.by.set(b.id, b); b.ai = k; b.tm += k * .9; } }
   }
   function bossAt(x, z, hp) {
-    const i = P.stage - 1, id = M.bosses[i], sc = [2, 2.2, 2.7][i], b = { k: id, boss: true, final: i === 2, n: BOSSES[id].n, x, z, y: eterr(x, z), hp, max: hp, v: BAL.boss.v[i] * (M.mod.speed || 1), d: BAL.boss.d[i] * hard(), r: .85 * sc, h: 2.1 * sc, sc, kx: 0, kz: 0, stun: 0, slow: 0, fl: 0, dot: 0, ph: 0, born: .9, face: 0, hk: 0, bt: -1, st: 'walk', tm: 2.2, ai: 0, go: 0 };
+    const i = P.stage - 1, id = M.bosses[i], sc = [2, 2.2, 2.7][i], b = { k: id, boss: true, final: i === 2, n: BOSSES[id].n, x, z, y: eterr(x, z), hp, max: hp, v: BAL.boss.v[i] * (M.mod.speed || 1), d: BAL.boss.d[i] * hard() * floorK('d'), r: .85 * sc, h: 2.1 * sc, sc, kx: 0, kz: 0, stun: 0, slow: 0, fl: 0, dot: 0, ph: 0, born: .9, face: 0, hk: 0, bt: -1, st: 'walk', tm: 2.2, ai: 0, go: 0 };
     if (!G.boss) G.boss = b; foes.push(b); on.sfx('horn'); on.shake(.8); on.banner(co ? `${b.n} ×${BAL.coop.bosses}` : b.n, i === 2 ? 'Boss final. Abats-le avant la fin du temps.' : 'Saute par-dessus les ondes de choc !', 3.2); return b;
   }
   function bossAI(b, dt) {
@@ -467,7 +468,7 @@ function createSim(opts) {
   }
   function offers() {
     const pool = [], have = P.weapons.map(w => w.id), tk = Object.keys(P.tomes), out = [], pw = BAL.rarity.power;
-    P.weapons.forEach(w => pool.push(['wu', w, 1.5])); if (have.length < BAL.slots.weapons) for (const id in WEAPONS) if (!have.includes(id)) pool.push(['wn', id, .13]);
+    P.weapons.forEach(w => pool.push(['wu', w, 1.5])); if (have.length < BAL.slots.weapons) for (const id in WEAPONS) if (!have.includes(id)) pool.push(['wn', id, id === P.want ? .13 * BAL.seek : .13]);
     tk.forEach(k => full(k) || pool.push(['t', k, 1.25])); if (tk.length < BAL.slots.tomes) for (const k in STATS) if (!P.tomes[k] && !full(k)) pool.push(['t', k, .22]);
     while (out.length < 3 && pool.length) {
       let t = R() * pool.reduce((a, p) => a + p[2], 0), i = 0; while (i < pool.length - 1 && (t -= pool[i][2]) > 0) i++;
@@ -481,7 +482,14 @@ function createSim(opts) {
     return out;
   }
   const rerollsLeft = () => BAL.xp.rerolls + 2 * F('reroll') - P.rr;
-  function levelChoice() { open({ type: 'level', opts: offers(), left: rerollsLeft() }); }
+  const rerollCost = () => rerollsLeft() > 0 ? 0 : Math.round(BAL.xp.paid.base * BAL.xp.paid.growth ** P.rp);
+  function levelChoice() { open({ type: 'level', opts: offers(), left: rerollsLeft(), cost: rerollCost() }); }
+  // conseil : l'intérêt d'une amélioration selon ton équipement, et la meilleure des trois
+  function score(o) {
+    const A = BAL.advice; let v = o.kind === 'wu' ? A.up : o.kind === 'wn' ? P.weapons.length < 3 ? A.first : A.fourth : A.stats[o.id] || 3; v *= BAL.rarity.power[o.r] ** .7;
+    if (o.syn) v *= A.syn; if (o.kind === 't' && P.tomes[o.id] || o.kind === 'wu' && o.id === P.weapons[0].id) v *= A.again; return v;
+  }
+  function advise() { const c = G.choice; if (!c || c.type !== 'level' && c.type !== 'shrine') return -1; const l = c.opts.map(score); return l.indexOf(Math.max(...l)); }
   function shrineChoice() {
     const ks = Object.keys(STATS).filter(k => k !== 'curse' && k !== 'qty' && !full(k)).map(k => [R(), k]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(p => p[1]);
     open({ type: 'shrine', opts: ks.map(k => { const r = rar(BAL.rarity.shrineBonus), v = STATS[k][1] * .7 * BAL.rarity.power[r]; return { kind: 's', id: k, n: fmtStat(k, v), r, tag: 'Bonus', d: 'Jusqu’à la fin de la partie, sans prendre d’emplacement.', apply: () => P.bonus[k] = (P.bonus[k] || 0) + v }; }) });
@@ -489,8 +497,9 @@ function createSim(opts) {
   function rollRelic(min = 0) { const r = Math.max(min, rar()); return pick(RELICS.filter(x => x.r === r && !(waves() && (x.fx === 'sablier' || x.fx === 'boussole')))); } // ces deux-là ne servent pas sans portail
   const give = r => { P.relics[r.i] = (P.relics[r.i] || 0) + 1; const h = S.max; recompute(); if (S.max > h) P.hp += S.max - h; on.relic(r.i); };
   const relicOpt = r => ({ kind: 'r', id: r.i, n: r.n, r: r.r, tag: 'Relique', d: r.t });
-  function relicChoice(r) { give(r); open({ type: 'relic', opts: [relicOpt(r)] }); }
-  function shop(t) { t.items ||= [0, 1, 2].map(() => { const r = rollRelic(); return { r, p: Math.round((BAL.gold.shopBase + r.r * BAL.gold.shopPerRarity) * (1 + P.opened * .06)) }; }); open({ type: 'shop', t, opts: t.items.map(i => ({ ...relicOpt(i.r), price: i.p, sold: i.sold, off: i.sold || P.gold < i.p })) }); }
+  const plain = opts.plain || (r => r.r < BAL.relicShow); // reliques annoncées sans arrêter la partie
+  function relicChoice(r) { if (plain(r)) { const a = snap(); give(r); on.got(r, { a, b: snap() }); return; } give(r); open({ type: 'relic', opts: [relicOpt(r)] }); }
+  function shop(t) { t.items ||= [0, 1, 2].map(() => { const r = rollRelic(); return { r, p: Math.round((BAL.gold.shopBase + r.r * BAL.gold.shopPerRarity) * (1 + P.opened * BAL.gold.shopGrowth)) }; }); open({ type: 'shop', t, opts: t.items.map(i => ({ ...relicOpt(i.r), price: i.p, sold: i.sold, off: i.sold || P.gold < i.p })) }); }
   const owned = () => Object.keys(P.relics).map(i => RELICS[i]);
   function oven(t) { const l = owned(), c = r => (r.r + 1) * BAL.gold.copyPerRarity; open({ type: 'oven', t, opts: l.filter(r => P.gold >= c(r) && l.some(o => o !== r && o.r === r.r)).map(r => ({ ...relicOpt(r), price: c(r), rel: r })) }); }
   function choose(i) {
@@ -501,7 +510,7 @@ function createSim(opts) {
     o.apply?.(); if (c.type === 'npc') { use(c.t); close(); on.sfx(o.kind === 'p' ? 'pact' : 'diff'); return on.banner(o.n, o.kind === 'p' ? 'C’est signé.' : o.d, 2.5); } close();
   }
   function skip() { const c = G.choice; if (!c) return; if (c.type === 'level') { P.gold += BAL.xp.skipGold; P.earned += BAL.xp.skipGold; } if (c.type !== 'relic') close(); else choose(0); }
-  function reroll() { if (G.choice?.type !== 'level' || rerollsLeft() <= 0) return; P.rr++; levelChoice(); }
+  function reroll() { if (G.choice?.type !== 'level') return; const c = rerollCost(); if (P.gold < c) return; if (c) { P.gold -= c; P.rp++; } else P.rr++; levelChoice(); }
 
   const solids = (x, z) => W.solid[gcell(x) * GN + gcell(z)], gone = o => o.t && o.t.used && o.t.k !== 'shrine';
   /* ---------- joueur ---------- */
@@ -659,7 +668,7 @@ function createSim(opts) {
     // l'ami est parti : on continue seul, avec les ennemis déjà là
     part() { if (!co) return; const ko = P.ko; for (const e of foes) { e.kx = e.kz = 0; if (e.boss) e.tm = 1.5; } co = G.co = null; if (G.state === 'over') return; if (ko) { P.ko = ''; if (opts.second && !P.again) { P.down = ko; G.state = 'down'; on.down(ko); } else finish(false, ko); } }
   };
-  Object.assign(G, { co, duo: Duo, going, stuck, xpOn, waves, nextWave, again, giveUp, doubleDrops, full, adopt, startGuard, armor, preview, snap, tick, choose, skip, reroll, interact, chestCost, recompute, need, wstat, haste, give, summonBoss, nextFloor, solidAt: (x, z, pad = 0) => { for (const o of solids(x, z)) if (!gone(o) && solidHit(o, x, z, pad)) return o; return null; }, hurt, dmg, targets, around, spawn, owned, floorTime, terr, eterr, finish, timeLeft: () => floorTime() - P.el, mkW, rollRelic, rar });
+  Object.assign(G, { co, duo: Duo, going, stuck, xpOn, waves, nextWave, again, giveUp, doubleDrops, full, adopt, startGuard, armor, preview, snap, advise, score, rerollCost, tick, choose, skip, reroll, interact, chestCost, recompute, need, wstat, haste, give, summonBoss, nextFloor, solidAt: (x, z, pad = 0) => { for (const o of solids(x, z)) if (!gone(o) && solidHit(o, x, z, pad)) return o; return null; }, hurt, dmg, targets, around, spawn, owned, floorTime, terr, eterr, finish, timeLeft: () => floorTime() - P.el, mkW, rollRelic, rar });
   boot(); return G;
 }
 if (typeof module !== 'undefined') module.exports = { createSim, makeWorld, sampleHeight, footprint, HERO, MAP, N, HF, LIM };

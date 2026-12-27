@@ -112,3 +112,8 @@ h1 span{display:inline-block;transform:rotate(-4deg)}h1 span+span{transform:rota
 @media(max-height:520px){.big b{width:50px;height:58px;font-size:32px}}
 #intro{z-index:60}#intro+#load{z-index:61}
 #att.choix{background:#24101c8c;pointer-events:none}#att.choix .btn{pointer-events:auto}
+/* conseil, relique annoncée, arme recherchée */
+.card.best{box-shadow:0 0 0 3px var(--r),0 0 0 6px var(--ink),0 0 0 10px #ffd23f,0 13px 0 5px #0003}.card .cons{display:inline-block;margin-top:4px;padding:1px 9px;border-radius:9px;background:#ffd23f;color:var(--ink);font-size:13px;font-weight:800}
+#got{position:absolute;bottom:150px;left:50%;width:max-content;max-width:78vw;display:flex;align-items:center;gap:8px;padding:5px 13px 5px 7px;border-radius:17px;background:#2a1420e0;box-shadow:0 0 0 2px var(--r,#fff);opacity:0;transform:translate(-50%,-10px);pointer-events:none}#got>:first-child{flex:none}#got b,#got span{display:block;font-size:14px;line-height:1.12}#got span{font-size:13px;opacity:.92}#got.in{animation:got 3.2s ease-out}
+@keyframes got{0%{opacity:0;transform:translate(-50%,-10px) scale(.9)}7%,86%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-6px)}}
+#cible{display:block;width:100%;min-height:44px;margin-top:6px;border-radius:14px;background:#fff6dc;color:var(--ink);font:700 14px/1.1 inherit;font-family:inherit;box-shadow:0 0 0 2px var(--ink)}#cible[aria-pressed=true]{background:#ffd23f}
