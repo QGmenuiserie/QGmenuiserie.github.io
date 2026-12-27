@@ -1,57 +1,26 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<title>Poule Panic</title>
+<title>Poule Panic a déménagé</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png">
-<link rel="stylesheet" href="css/style.css">
-</head><body>
-<canvas id="gl"></canvas><canvas id="fx"></canvas>
-<div id="hud" hidden>
-  <canvas id="mini"></canvas><div id="joy" hidden><i></i></div><div id="fps" hidden></div><div id="hurt"></div><div id="syn"></div><div id="xp"><i></i></div>
-  <div id="left"><div id="lvl"></div><div class="res"><i id="ico1"></i><span id="gold">0</span></div><div class="res"><i id="ico2"></i><span id="kills">0</span></div><div id="slots"></div></div>
-  <div id="time"></div><div id="stage"></div>
-  <div id="boss" hidden><span id="bname"></span><div><i id="bbar"></i></div></div>
-  <div id="ban"></div><div id="got"></div>
-  <div id="life"><div id="pal" hidden><i></i><span></span></div><div id="pas"></div><div class="hp"><i id="hpb"></i><i id="shb"></i><span id="hpt"></span><b id="sht"></b></div></div>
-  <button id="pause" aria-label="Pause"><i></i><i></i></button><button id="x2" aria-label="Doubler les drops avec une pub" hidden>×2<small></small></button><button id="skip" class="btn alt" hidden></button><button id="act" class="btn" hidden></button><button id="jump">Saut</button>
-</div>
-<main id="menu">
-  <header><h1><span>Poule</span> <span>Panic</span></h1><p id="sub"></p></header>
-  <nav><button id="alm" data-t="Almanach" aria-label="Almanach"></button><button id="set" data-t="Réglages" aria-label="Réglages"></button><button id="ami" data-t="À deux" aria-label="Jouer à deux avec un code ami"></button></nav><button id="clas" data-t="Classement" aria-label="Classement et compte" hidden></button><button id="bout" aria-label="Boutique"></button>
-  <section class="dock">
-    <div class="fiche">
-    <div class="who"><button id="prev" aria-label="Poule précédente">‹</button><div><b id="hname"></b><span id="hquote"></span></div><button id="next" aria-label="Poule suivante">›</button></div>
-    <div id="hw" class="hw"></div><div id="hlock" hidden></div><div id="hskin" class="skins"></div>
-    </div><div class="depart">
-    <h2 class="pc">Choisis ta carte</h2><div id="maps"></div><p id="mrule"></p>
-    <div class="go"><button id="play" class="btn">Jouer</button><button id="vag" class="btn"></button><button id="boost" aria-label="Bonus pour la prochaine partie"></button><button id="resume" class="btn alt" hidden></button></div></div>
-    <div class="troupe pc"><p><b id="count"></b><span>Flèches ← → : changer de poule. Entrée : jouer.</span></p><div id="poules"></div></div>
-  </section>
-</main>
-<div id="att" class="over" hidden></div>
-<div id="over" class="over" hidden></div>
-<canvas id="intro" aria-label="QG Games Studio"></canvas>
-<div id="load">Réveil du poulailler…</div>
-<script src="lib/three.min.js"></script>
-<script src="js/balance.js"></script>
-<script src="js/data.js"></script>
-<script src="js/models.js"></script>
-<script src="js/icons.js"></script>
-<script src="js/sim.js"></script>
-<script src="js/describe.js"></script>
-<script src="js/save.js"></script>
-<script src="js/compte-config.js"></script>
-<script src="js/compte.js"></script>
-<script src="js/music.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/geometry.js"></script>
-<script src="js/materials.js"></script>
-<script src="js/render.js"></script>
-<script src="js/ads.js"></script>
-<script src="js/pay.js"></script>
-<script src="js/site.js"></script>
-<script src="js/duo.js"></script>
-<script src="js/intro.js"></script>
-<script src="js/main.js"></script>
+<meta name="referrer" content="origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:#120a35;color:#fff;font:400 18px/1.5 system-ui,sans-serif;text-align:center}
+main{padding:24px;max-width:34ch}h1{font-size:30px;line-height:1.15;margin:0 0 12px}p{margin:0 0 20px}
+a{display:inline-block;padding:15px 28px;border-radius:8px;background:#ffc814;color:#170a3d;font-weight:700;text-decoration:none}small{display:block;margin-top:20px;color:#c9c3e6}
+</style></head><body>
+<main><h1>Poule Panic a déménagé</h1><p>Le jeu est maintenant sur qggames.fr.</p><a id="go" href="https://qggames.fr/poule-panic/">Jouer sur qggames.fr</a><small id="info" hidden></small></main>
+<script>
+// Sans sauvegarde ici : on passe tout de suite à la nouvelle adresse. Avec une sauvegarde : le bouton l'emporte (voir js/demenagement.js là-bas).
+(function () {
+  var go = document.getElementById('go'), s = null;
+  try { s = localStorage.getItem('poulepanic.save'); JSON.parse(s); } catch (e) { s = null; }
+  if (!s) return location.replace(go.href + location.hash);
+  // le nouveau site ne sait reprendre la progression que si js/demenagement.js y est déjà
+  var info = document.getElementById('info'), t = document.createElement('script'); t.src = go.href + 'js/demenagement.js';
+  t.onload = function () { go.href += '#progression=' + encodeURIComponent(s); info.textContent = 'Ta progression part avec toi. Une copie reste aussi dans ce navigateur.'; info.hidden = false; };
+  t.onerror = function () { info.textContent = 'Ta progression reste gardée dans ce navigateur. Repasse par cette page dans quelques jours pour l’emporter.'; info.hidden = false; };
+  document.head.appendChild(t);
+})();
+</script>
 </body></html>
